@@ -75,6 +75,19 @@ unset($master_matr_arr['tkangkung']); // masuk suplemen
 // unset($master_matr_arr['tbkopra']);
 
 
+//----- NEW LIMIT FOR AYAM BURAS PEDAGING
+mod_material_max_min_perc('tgaplek', 99);
+mod_material_max_min_perc('tkedelai', 50);
+mod_material_max_min_perc('tampkedelai', 50);
+mod_material_max_min_perc('tbkopra', 25);
+mod_material_max_min_perc('jagung', 15, 10);
+
+mod_material_max_min_perc('tikan27', 15);
+mod_material_max_min_perc('tikan50', 15);
+mod_material_max_min_perc('tikan60', 15);
+
+
+
 if ($ayam_target == 'starter') {
   $protein_min = 17;
   $protein_max = 21;
