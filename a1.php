@@ -86,16 +86,24 @@ if ($ayam_target == 'starter') {
   // $kkalkg_min = 2900;
 
   // mod material
-  $master_matr_arr['tikan27']['maxperc'] = 25;
-  $master_matr_arr['tikan27']['minperc'] = 0;
-  $master_matr_arr['tikan50']['maxperc'] = 25;
-  $master_matr_arr['tikan50']['minperc'] = 0;
-  $master_matr_arr['tikan60']['maxperc'] = 25;
-  $master_matr_arr['tikan60']['minperc'] = 0;
-  $master_matr_arr['sbmsapuan']['maxperc'] = 10;
-  $master_matr_arr['sbmsapuan']['minperc'] = 0;
-  $master_matr_arr['tbkopra']['maxperc'] = 15;
-  $master_matr_arr['tbkopra']['minperc'] = 0;
+  // mod_material_max_min_perc('tikan27', 25);
+  // mod_material_max_min_perc('tikan50', 25);
+  // mod_material_max_min_perc('tikan60', 25);
+
+  // mod_material_max_min_perc('sbmsapuan', 60);
+  // mod_material_max_min_perc('tbkopra', 60);
+
+  // mod_material_max_min_perc('karak', 70);
+  // mod_material_max_min_perc('tcgf', 50);
+  // mod_material_max_min_perc('jagung', 50);
+
+  // mod_material_max_min_perc('bekatul', 20);
+  // mod_material_max_min_perc('dedak', 20);
+  // mod_material_max_min_perc('kebi', 20);
+
+  mod_material_max_min_perc('tgaplek', 30);
+  mod_material_max_min_perc('gamblong', 30);
+  mod_material_max_min_perc('tkedelai', 20);
 
   // not used materials
   unset($master_matr_arr['crum591']);
@@ -103,13 +111,13 @@ if ($ayam_target == 'starter') {
   unset($master_matr_arr['cp112']);
 
   // bahan serat tinggi, jangan untuk starter
-  unset($master_matr_arr['tgaplek']);
-  unset($master_matr_arr['tkedelai']);
-  unset($master_matr_arr['bekatul']);
-  unset($master_matr_arr['dedak']);
-  unset($master_matr_arr['kebi']);
-  unset($master_matr_arr['tampkedelai']);
-  unset($master_matr_arr['mbmlokal']);
+  // unset($master_matr_arr['tgaplek']); // tgaplek, gamblong are OK
+  // unset($master_matr_arr['tkedelai']); // kedelai is OK
+  // unset($master_matr_arr['tampkedelai']);
+  // unset($master_matr_arr['bekatul']); // bekatul, dedak, kebi are OK at low percent, 20
+  // unset($master_matr_arr['dedak']);
+  // unset($master_matr_arr['kebi']);
+  // unset($master_matr_arr['mbmlokal']); // mbm is OK
   //
 
 } elseif ($ayam_target == 'finisher') {
@@ -123,14 +131,16 @@ if ($ayam_target == 'starter') {
   // $price_max = 6500;
 
   // mod material
-  $master_matr_arr['tikan27']['maxperc'] = 50;
-  $master_matr_arr['tikan27']['minperc'] = 0;
-  $master_matr_arr['tikan50']['maxperc'] = 50;
-  $master_matr_arr['tikan50']['minperc'] = 0;
-  $master_matr_arr['tikan60']['maxperc'] = 50;
-  $master_matr_arr['tikan60']['minperc'] = 0;
-  $master_matr_arr['gamblong']['maxperc'] = 50;
-  $master_matr_arr['gamblong']['minperc'] = 0;
+  // mod_material_max_min_perc('tikan27', 50);
+  // mod_material_max_min_perc('tikan50', 50);
+  // mod_material_max_min_perc('tikan60', 50);
+
+  // mod_material_max_min_perc('gamblong', 99);
+  // mod_material_max_min_perc('tgaplek', 99);
+
+  mod_material_max_min_perc('tgaplek', 30);
+  mod_material_max_min_perc('gamblong', 30);
+  mod_material_max_min_perc('tkedelai', 20);
 
   // not used materials
   unset($master_matr_arr['crum591']);

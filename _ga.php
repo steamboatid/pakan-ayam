@@ -1163,7 +1163,7 @@ function ga_mutate_by_pop(array $apop, array &$aagent)
   // }
 
   $aagent['non_zero'] = $non_zero;
-  ga_merge_agent_material($aagent, 20);
+  ga_merge_agent_material($aagent, 10);
   // print_rdie($aagent);
   // print_rdie($aagent['mats']);
 }
@@ -1190,6 +1190,7 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $ag_tikan = $aga; // forcing tikan
     $ag_tkedelai = $aga; // forcing tkedelai
     $ag_mmat = $aga; // merge materials
+    $ag_mpop = $aga; // mutate by pop
 
     $done1 = 0;
     $done2 = 0;
@@ -1278,7 +1279,6 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     ga_merge_agent_material($ag_mmat);
 
     // mutate by pop
-    $ag_mpop = ga_init_agent();
     ga_mutate_by_pop($apop, $ag_mpop);
 
     // compute non_zero
@@ -1314,15 +1314,15 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $ag_mmat['non_zero'] = $non_zero_mmat;
     $ag_mpop['non_zero'] = $non_zero_mpop;
 
-    $ag1['ops'] = "mutation: $mut_type";
-    $ag2['ops'] = "mutation: $mut_type";
-    $ag3['ops'] = "mutation: $mut_type";
-    $ag4['ops'] = "mutation: $mut_type";
-    $ag5['ops'] = "mutation: $mut_type";
-    $ag_tikan['ops'] = "mutation: $mut_type";
-    $ag_tkedelai['ops'] = "mutation: $mut_type";
-    $ag_mmat['ops'] = "mutation: $mut_type";
-    $ag_mpop['ops'] = "mutation: $mut_type";
+    $ag1['ops'] = "mutation: $mut_type 1";
+    $ag2['ops'] = "mutation: $mut_type 2";
+    $ag3['ops'] = "mutation: $mut_type 3";
+    $ag4['ops'] = "mutation: $mut_type 4";
+    $ag5['ops'] = "mutation: $mut_type 5";
+    $ag_tikan['ops'] = "mutation: $mut_type tikan";
+    $ag_tkedelai['ops'] = "mutation: $mut_type tkedelai";
+    $ag_mmat['ops'] = "mutation: $mut_type merge mat";
+    $ag_mpop['ops'] = "mutation: $mut_type by pop";
     // print_rdie($ag1);
     // print_rdie($ag2);
 

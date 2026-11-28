@@ -157,3 +157,14 @@ function str_contain_arr(string $astr, array $texts): bool
   $bstr = str_ireplace($texts, '', $astr);
   return strcasecmp($astr, $bstr) !== 0;
 }
+
+
+function mod_material_max_min_perc(string $mat_name, float $amax, float $amin = 0.0)
+{
+  global $master_matr_arr;
+
+  if (!isset($master_matr_arr[$mat_name])) return;
+
+  $master_matr_arr[$mat_name]['maxperc'] = $amax;
+  $master_matr_arr[$mat_name]['minperc'] = $amin;
+}
