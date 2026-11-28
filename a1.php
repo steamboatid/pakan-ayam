@@ -89,7 +89,7 @@ mod_material_max_min_perc('tikan60', 15);
 
 
 if ($ayam_target == 'starter') {
-  $protein_min = 17;
+  $protein_min = 17.9;
   $protein_max = 21;
   $karbo_min = 50;
   $karbo_max = 100;
