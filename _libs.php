@@ -135,3 +135,25 @@ function is_mat_for_sow(string $mat_name)
   $mat_name = strtolower($mat_name);
   return $mat_name == 'kons157';
 }
+
+
+function is_mat_used_by_agent(array $aagent, string $amat_name): bool
+{
+  if (!isset($aagent['mats'][$amat_name])) return false;
+  return $aagent['mats'][$amat_name]['part'] > 0 && $aagent['mats'][$amat_name]['part_percent'] > 3;
+}
+
+
+function get_fitmul_penalty_maxmin(float $pen_low, float $ag_val, float $maxmin_val): float
+{
+  $delta = abs($ag_val - $maxmin_val);
+  $the_fitmul = $pen_low + ($delta / max($maxmin_val, 1));
+  return $the_fitmul;
+}
+
+
+function str_contain_arr(string $astr, array $texts): bool
+{
+  $bstr = str_ireplace($texts, '', $astr);
+  return strcasecmp($astr, $bstr) !== 0;
+}

@@ -32,6 +32,7 @@ include __DIR__ . "/_random.php";
 include __DIR__ . "/_consts.php";
 include __DIR__ . "/_libs.php";
 include __DIR__ . "/_data.php";
+include __DIR__ . "/_mirip.php";
 include __DIR__ . "/_suplemen.php";
 include __DIR__ . "/_ga.php";
 
@@ -53,48 +54,62 @@ $lemak_max = 9; // 7-8
 $serat_max = 7; // 5-6
 $kkalkg_min = 3200;
 
-// $susu_max = 30;
-// $roti_max = 30;
-// $khijau_max = 30;
+
+// not used materials
+// unset($master_matr_arr['tbsawit']);
+// unset($master_matr_arr['tsawit']);
+// unset($master_matr_arr['ampkelapa']);
+
+unset($master_matr_arr['trajukerang']); // masuk suplemen
+unset($master_matr_arr['tkangkung']); // masuk suplemen
+
+//----- FOR CHEAP VARIAN, PLEASE COMMENT BELOW
+// unset($master_matr_arr['dedak']);
+// unset($master_matr_arr['karak']);
+// unset($master_matr_arr['kebi']);
+// unset($master_matr_arr['susureject']);
+// unset($master_matr_arr['tampkedelai']);
+// unset($master_matr_arr['tcgf']);
+// unset($master_matr_arr['troti']);
+// unset($master_matr_arr['sbmsapuan']);
+// unset($master_matr_arr['tbkopra']);
 
 
 if ($ayam_target == 'starter') {
-  // usia 0-4 minggu
-  $protein_min = 16; // min=18
-  $protein_max = 20; // max=20
-  $karbo_min = 40; // 55-60
-  $karbo_max = 55;
-  // $lemak_max = 9;
-  // $serat_max = 9;
-  // $price_max = 20000;
-  $kkalkg_min = 2900;
+  $protein_min = 17;
+  $protein_max = 21;
+  $karbo_min = 50;
+  $karbo_max = 100;
+  $lemak_max = 8;
+  $serat_max = 5;
+  // $price_max = 9000;
+  // $kkalkg_min = 2900;
 
   // mod material
-  $master_matr_arr['tikan']['maxperc'] = 50;
-  $master_matr_arr['tikan']['minperc'] = 0;
+  $master_matr_arr['tikan27']['maxperc'] = 25;
+  $master_matr_arr['tikan27']['minperc'] = 0;
+  $master_matr_arr['tikan50']['maxperc'] = 25;
+  $master_matr_arr['tikan50']['minperc'] = 0;
+  $master_matr_arr['tikan60']['maxperc'] = 25;
+  $master_matr_arr['tikan60']['minperc'] = 0;
+  $master_matr_arr['sbmsapuan']['maxperc'] = 10;
+  $master_matr_arr['sbmsapuan']['minperc'] = 0;
+  $master_matr_arr['tbkopra']['maxperc'] = 15;
+  $master_matr_arr['tbkopra']['minperc'] = 0;
 
   // not used materials
   unset($master_matr_arr['crum591']);
   unset($master_matr_arr['crum592']);
   unset($master_matr_arr['cp112']);
 
+  // bahan serat tinggi, jangan untuk starter
   unset($master_matr_arr['tgaplek']);
-  unset($master_matr_arr['gamblong']);
-
-  unset($master_matr_arr['trajukerang']); // masuk suplemen
-  unset($master_matr_arr['tkangkung']); // masuk suplemen
-
-  // unset($master_matr_arr['susureject']);
-  // unset($master_matr_arr['troti']);
-  // unset($master_matr_arr['tkedelai']);
-  // unset($master_matr_arr['karak']);
-
-  // unset($master_matr_arr['jagung']);
-  // unset($master_matr_arr['bekatul']);
-  // unset($master_matr_arr['tsawit']);
-
-  unset($master_matr_arr['tcgf']);
-
+  unset($master_matr_arr['tkedelai']);
+  unset($master_matr_arr['bekatul']);
+  unset($master_matr_arr['dedak']);
+  unset($master_matr_arr['kebi']);
+  unset($master_matr_arr['tampkedelai']);
+  unset($master_matr_arr['mbmlokal']);
   //
 
 } elseif ($ayam_target == 'finisher') {
@@ -106,11 +121,14 @@ if ($ayam_target == 'starter') {
   // $lemak_max = 7;
   // $serat_max = 6;
   // $price_max = 6500;
-  $kkalkg_min = 3200;
 
   // mod material
-  $master_matr_arr['tikan']['maxperc'] = 50;
-  $master_matr_arr['tikan']['minperc'] = 0;
+  $master_matr_arr['tikan27']['maxperc'] = 50;
+  $master_matr_arr['tikan27']['minperc'] = 0;
+  $master_matr_arr['tikan50']['maxperc'] = 50;
+  $master_matr_arr['tikan50']['minperc'] = 0;
+  $master_matr_arr['tikan60']['maxperc'] = 50;
+  $master_matr_arr['tikan60']['minperc'] = 0;
   $master_matr_arr['gamblong']['maxperc'] = 50;
   $master_matr_arr['gamblong']['minperc'] = 0;
 
@@ -118,24 +136,6 @@ if ($ayam_target == 'starter') {
   unset($master_matr_arr['crum591']);
   unset($master_matr_arr['crum592']); // using cp112
   unset($master_matr_arr['cp112']);
-
-  unset($master_matr_arr['tgaplek']);
-  unset($master_matr_arr['gamblong']);
-
-  unset($master_matr_arr['trajukerang']); // masuk suplemen
-  unset($master_matr_arr['tkangkung']); // masuk suplemen
-
-  // unset($master_matr_arr['susureject']);
-  // unset($master_matr_arr['troti']);
-  // unset($master_matr_arr['tkedelai']);
-  // unset($master_matr_arr['karak']);
-
-  // unset($master_matr_arr['jagung']);
-  // unset($master_matr_arr['bekatul']);
-  // unset($master_matr_arr['tsawit']);
-
-  unset($master_matr_arr['tcgf']);
-
   //
 
 }
@@ -147,7 +147,7 @@ if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1) pr
 $pop_num = 100; // maximum agents in population
 $max_gen = 100; // maximum generation loop
 // $max_gen_delta = (int) round($max_gen * .01);
-$max_gen_delta = 5;
+$max_gen_delta = 1;
 
 $main_pop = array();
 $sel_pop = array();
@@ -170,9 +170,11 @@ if (count($tmp_pop) < 5) {
   $abest_pop = array_slice($main_pop, 0, 5);
   ga_merge_main_population($tmp_pop, $abest_pop, false);
 }
+
 if (count($tmp_pop) >= 5) {
   $price_max += 1000;
   $main_pop = $tmp_pop;
+  ga_sort_population($main_pop);
   ga_main_loop($max_gen * 2, $max_gen_delta, $main_pop, true, true);
 }
 
@@ -188,4 +190,7 @@ ga_print_pop($main_pop, 5);
 // ga_print_agent($main_pop[1]);
 // ga_print_agent($main_pop[0]);
 
-echo "\n\n--- AYAM TARGET: $ayam_target \n";
+$best_params = ga_best_params($main_pop);
+$bp_good_count = $best_params['good_count'];
+
+echo "\n\n--- AYAM TARGET: $ayam_target \tgood=$bp_good_count \n";

@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 
 define('TOO_SMALL_PERCENT', 5.0); // too small
-define('TOO_BIG_PERCENT', 60.0); // too big
+define('TOO_BIG_PERCENT', 100 - TOO_SMALL_PERCENT); // too big
 
-define('TOO_MANY_PARTS', 50); // too many parts
-define('TOO_FEW_PARTS', 2); // too few parts
+define('TOO_MANY_PARTS', 1000); // too many parts
+define('TOO_FEW_PARTS', 1); // too few parts
+
+define('SIMILAR_PERCENT_KARBO', 50); // similarity distance
+define('SIMILAR_PERCENT_PROTEIN', 20); // similarity distance
+define('SIMILAR_ABSOLUT', 5); // similarity distance
+define('SIMILAR_KARBO_PROTEIN', 10); // similarity distance

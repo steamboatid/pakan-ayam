@@ -44,7 +44,7 @@ $ori_master_matr_arr = array(
 
 	'jagung' => array(
 		8000,  // harga, 8000
-		9,     // protein
+		8,     // protein
 		70,    // karbo
 		5.5,   // lemak
 		2.5,   // serat
@@ -56,10 +56,10 @@ $ori_master_matr_arr = array(
 	),
 	'bekatul' => array(
 		7000,  // harga, 7000
-		12,    // protein
-		54,    // karbo
+		11,    // protein
+		48,    // karbo
 		15,    // lemak
-		14,    // serat
+		22,    // serat
 		0,     // lain-lain
 		0,     // amust
 		0,     // max percent (1-100)
@@ -81,30 +81,30 @@ $ori_master_matr_arr = array(
 
 
 	// udanawu, blitar. pohong selep: 2600/kg
-	// 'tgaplek' => array(
-	//   6500, // harga, 8000
-	//   2,    // protein
-	//   82,   // karbo
-	//   1,    // lemak
-	//   3,    // serat
-	//   0,    // lain-lain
-	//   0,    // amust
-	//   0,    // max percent (1-100)
-	//   0,    // min percent (1-100)
-	//   3500, // kilo kalori per kg
-	// ),
-	// 'tkedelai' => array(
-	//   7000, // harga
-	//   37.8, // protein
-	//   31.9, // karbo
-	//   20.6, // lemak
-	//   9.6,  // serat
-	//   0,    // lain-lain
-	//   0,    // amust
-	//   0,    // max percent (1-100)
-	//   0,    // min percent (1-100)
-	//   3800, // kilo kalori per kg
-	// ),
+	'tgaplek' => array(
+		6500, // harga, 8000
+		1,    // protein
+		82,   // karbo
+		1,    // lemak
+		5,    // serat
+		0,    // lain-lain
+		0,    // amust
+		0,    // max percent (1-100)
+		0,    // min percent (1-100)
+		3500, // kilo kalori per kg
+	),
+	'tkedelai' => array(
+		7000, // harga
+		36,   // protein
+		30,   // karbo
+		20,   // lemak
+		6,    // serat
+		0,    // lain-lain
+		0,    // amust
+		0,    // max percent (1-100)
+		0,    // min percent (1-100)
+		3800, // kilo kalori per kg
+	),
 	// 'tampkedelai' => array(
 	// 	11000,
 	// 	25,
@@ -172,8 +172,8 @@ $ori_master_matr_arr = array(
 	//   2100, // kilo kalori per kg
 	// ),
 	'tcgf' => array(
-		3850, // harga
-		21,   // protein
+		3500, // harga, 3850
+		18,   // protein
 		54,   // karbo
 		3,    // lemak
 		9.5,  // serat
@@ -187,7 +187,7 @@ $ori_master_matr_arr = array(
 
 
 	// tunge, kediri
-	'tikan' => array(
+	'tikan27' => array(
 		7500,  // harga, 7500
 		27,    // protein, 45
 		3,     // karbo
@@ -214,7 +214,7 @@ $ori_master_matr_arr = array(
 	'tkangkung' => array(
 		3000,  // harga
 		20,    // protein
-		37.5,  // karbo
+		41,    // karbo
 		3.25,  // lemak
 		16.5,  // serat
 		0,     // lain-lain
@@ -223,10 +223,10 @@ $ori_master_matr_arr = array(
 		0,     // min percent (1-100)
 		2000,  // kilo kalori per kg
 	),
-	'tsawit' => array(
+	'tbsawit' => array(
 		3000,  // harga
 		15,    // protein
-		48,    // karbo
+		50,    // karbo
 		9,     // lemak
 		17,    // serat
 		0,     // lain-lain
@@ -260,7 +260,7 @@ $ori_master_matr_arr = array(
 		5,     // serat
 		0,     // lain-lain
 		0,     // amust
-		50,    // max percent (1-100)
+		0,     // max percent (1-100)
 		0,     // min percent (1-100)
 		3200,  // kilo kalori per kg
 	),
@@ -270,7 +270,7 @@ $ori_master_matr_arr = array(
 	'ampkelapa' => array(
 		4000,  // harga
 		7,     // protein
-		45,    // karbo
+		48,    // karbo
 		18,    // lemak
 		14,    // serat
 		0,     // lain-lain
@@ -281,8 +281,8 @@ $ori_master_matr_arr = array(
 	),
 	'karak' => array(
 		5000,  // harga, 5500
-		7.5,   // protein
-		72,    // karbo
+		7,     // protein
+		77,    // karbo
 		1.5,   // lemak
 		1,     // serat
 		0,     // lain-lain
@@ -325,11 +325,126 @@ $ori_master_matr_arr = array(
 	//   3.0,  // lemak
 	//   14.0, // serat
 	//   0,    // lain-lain
-	//   1,    // is_amust
+	//   0,    // is_amust
 	//   10,   // max percent (1-100)
 	//   0,    // min percent (1-100)
 	//   2900, // kilo kalori per kg
 	// ),
+
+
+
+
+	// joho wates, WA 087810161211
+	'kebi' => array(
+		5500, // harga
+		11,   // protein
+		62,   // karbo
+		15,   // lemak
+		7,    // serat
+		0,    // lain-lain
+		0,    // amust
+		0,    // max percent (1-100)
+		0,    // min percent (1-100)
+		2850, // kilo kalori per kg
+	),
+
+	// kediri kota, WA 085757450494
+	'tbkopra' => array(
+		3700, // harga
+		18,   // protein
+		52,   // karbo
+		12,   // lemak
+		9,    // serat
+		0,    // lain-lain
+		0,    // amust
+		0,    // max percent (1-100)
+		0,    // min percent (1-100)
+		3050, // kilo kalori per kg
+	),
+
+	'tampkedelai' => array(
+		3500, // harga
+		22,   // protein
+		25,   // karbo
+		18,   // lemak
+		16,   // serat
+		0,    // lain-lain
+		0,    // amust
+		15,   // max percent (1-100) (batasi ketat karena kadar garam tinggi)
+		0,    // min percent (1-100)
+		2925, // kilo kalori per kg
+	),
+
+	// kediri kota, GOR jayabaya,
+	'sbmsapuan' => array(
+		7500, // harga
+		44,   // protein
+		31,   // karbo
+		2,    // lemak
+		6,    // serat
+		0,    // lain-lain
+		0,    // amust
+		15,   // max percent (1-100)
+		0,    // min percent (1-100)
+		3400, // kilo kalori per kg
+	),
+
+	// Jl. jendral S Parman waru sidoarjo jawa timur. WA 085746722242
+	'mbmlokal' => array(
+		7500,  // harga
+		30,    // protein
+		2,     // karbo
+		12,    // lemak
+		3,     // serat
+		0,     // lain-lain
+		0,     // amust
+		10,    // max percent (1-100)
+		0,     // min percent (1-100)
+		2450,  // kilo kalori per kg
+	),
+
+
+	/*
+	'pollard' => array(
+		9000, // harga
+		15,   // protein
+		58,   // karbo
+		6,    // lemak
+		10,   // serat
+		0,    // lain-lain
+		0,    // amust
+		35,   // max percent (1-100)
+		0,    // min percent (1-100)
+		2600, // kilo kalori per kg
+	),
+	//*/
+
+
+	// situbondo, pasuruan, banyuwangi
+	'tikan60' => array(
+		6500,  // harga, 7500
+		60,    // protein
+		3,     // karbo
+		10,    // lemak
+		2,     // serat
+		0,     // lain-lain
+		0,     // amust
+		50,    // max percent (1-100)
+		0,     // min percent (1-100)
+		3400,  // kilo kalori per kg
+	),
+	'tikan50' => array(
+		6000,  // harga, 7500
+		50,    // protein
+		3,     // karbo
+		10,    // lemak
+		2,     // serat
+		0,     // lain-lain
+		0,     // amust
+		50,    // max percent (1-100)
+		0,     // min percent (1-100)
+		3400,  // kilo kalori per kg
+	),
 
 );
 
@@ -340,7 +455,7 @@ $maxperc_arr = array();
 $minperc_arr = array();
 
 foreach ($ori_master_matr_arr as $nama_bahan => $aa) {
-	if (count($aa) < 9) print_rdie(array('bad material', $aa));
+	if (count($aa) < 10) print_rdie(array('bad material', $aa));
 	// print_rdie($aa);
 
 	$a['harga'] = $aa[0];
