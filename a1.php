@@ -16,6 +16,7 @@ global $lemak_max, $serat_max;
 global $susu_max, $roti_max, $khijau_max;
 global $def_mix_cap, $suplemen_price_per_kg, $suplemen_price_per_mix;
 global $min_price_agent, $cheap_agents, $best_agents;
+global $lowest_price;
 
 // used by suplemen
 $suplemen_price_per_kg = 0;
@@ -171,6 +172,7 @@ $pop_num = 100; // maximum agents in population
 $max_gen = 100; // maximum generation loop
 // $max_gen_delta = (int) round($max_gen * .01);
 $max_gen_delta = 1;
+$lowest_price = PHP_INT_MAX;
 
 $main_pop = array();
 $sel_pop = array();

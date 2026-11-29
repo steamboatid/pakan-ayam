@@ -21,6 +21,7 @@ function ga_compute_agent_fitness(array &$aagent)
   global $protein_min, $protein_max, $karbo_min, $karbo_max, $price_max, $kkalkg_min;
   global $lemak_max, $serat_max;
   global $master_matr_arr, $def_mix_cap;
+  global $lowest_price;
 
   if (isset($aagent['fitdone']) && $aagent['fitdone']) return;
 
@@ -330,13 +331,22 @@ function ga_compute_agent_fitness(array &$aagent)
   // $fitness = $aagent['price_per_kg'] * $lemak_serat * $amust_part * $aagent['non_zero'] * $aagent['avg_part'] * $aagent['sum_part']  / ($aagent['protein'] + $aagent['karbo']);
   // $fitness = $aagent['price_per_kg'] / ($aagent['karbo']);
 
-  $price_near = round($aagent['price_per_kg'] / 1000, 3);
+  $price_per_kg = (float) $aagent['price_per_kg'];
+  $price_near = round($price_per_kg / 1000, 3);
   $price_pow = round(pow($price_near, 1.5), 1);
   // print_rdie(array($price_near, $aagent['price_per_kg']));
 
   $mkalkg = round($aagent['kkalkg'] / 1000, 3); // mega kalori per kg (10^6 kal /kg)
   $mkalkg_pow = round(pow($mkalkg, 1.5), 1);
   // print_rdie($mkalkg_pow);
+
+
+  // check+update lowest price
+  if ($price_per_kg < $lowest_price && empty($str_mul) && empty($str_err)) {
+    $lowest_price = $price_per_kg;
+    $fit_mul *= 0.001;
+  }
+
 
   $fitness = $price_pow * $parts_config / $karbo_protein * $lemak_serat / $mkalkg_pow * $fit_mul;
   $aagent['fitness'] = round($fitness, 3);
@@ -1483,11 +1493,16 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
   // }
 
   if ($is_good) {
+    $ba = $aga['fitdone'] ?? false;
+    $bb = $agb['fitdone'] ?? false;
+
     // check fitness
-    $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
-    $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
-    $pro_fitness = round($del_fitness / $max_fitness * 100);
-    $is_good = $pro_fitness > 5; // more than 5% difference in fitness
+    if ($ba && $bb) {
+      $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
+      $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
+      $pro_fitness = round($del_fitness / $max_fitness * 100);
+      $is_good = $pro_fitness > 5; // more than 5% difference in fitness
+    }
   }
 
   return $is_good;
@@ -1519,8 +1534,8 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
   $worst_fitness = (float) $agent_worst['fitness'];
   $worst_price = (float) $agent_worst['price_per_kg'];
 
-  $best_fitness = (float) $main_pop[0]['fitness'];
-  $del_fitness = abs($best_fitness - $worst_fitness);
+  // $best_fitness = (float) $main_pop[0]['fitness'];
+  // $del_fitness = abs($best_fitness - $worst_fitness);
 
   $good_num = 0;
   foreach ($res_pop as $idx => $aagent) {
