@@ -1483,16 +1483,11 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
   // }
 
   if ($is_good) {
-    $ba = $aga['fitdone'] ?? false;
-    $bb = $agb['fitdone'] ?? false;
-
     // check fitness
-    if ($ba && $bb) {
-      $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
-      $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
-      $pro_fitness = round($del_fitness / $max_fitness * 100);
-      $is_good = $pro_fitness > 5; // more than 5% difference in fitness
-    }
+    $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
+    $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
+    $pro_fitness = round($del_fitness / $max_fitness * 100);
+    $is_good = $pro_fitness > 5; // more than 5% difference in fitness
   }
 
   return $is_good;
