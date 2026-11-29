@@ -854,6 +854,8 @@ function ga_is_agent_better(array $ag1, array $ag2): bool
 
   $b1 = $ag1['fitness'] < $ag2['fitness'];
   $b2 = $ag1['price_per_kg'] < $ag2['price_per_kg'];
+  $b3 = empty($ag1['str_mul']) && !empty($ag2['str_mul']);
+  // $is_better = $b1 || ($b2 && $b3);
   $is_better = $b1 || $b2;
   return $is_better;
 }
@@ -1187,8 +1189,8 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $ag4 = $aga; // zero one material
     $ag5 = $aga; // multiply by 1.01-2.1
 
-    $ag_tikan = $aga; // forcing tikan
-    $ag_tkedelai = $aga; // forcing tkedelai
+    // $ag_tikan = $aga; // forcing tikan
+    // $ag_tkedelai = $aga; // forcing tkedelai
     $ag_mmat = $aga; // merge materials
     $ag_mpop = $aga; // mutate by pop
 
@@ -1287,8 +1289,8 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $non_zero3 = 0;
     $non_zero4 = 0;
     $non_zero5 = 0;
-    $non_zero_tikan = 0;
-    $non_zero_tkedelai = 0;
+    // $non_zero_tikan = 0;
+    // $non_zero_tkedelai = 0;
     $non_zero_mmat = 0;
     $non_zero_mpop = 0;
 
@@ -1298,8 +1300,8 @@ function ga_mutation(array $apop, string $mut_type = ''): array
       if ($ag3['mats'][$mat_name]['part'] > 0) $non_zero3++;
       if ($ag4['mats'][$mat_name]['part'] > 0) $non_zero4++;
       if ($ag5['mats'][$mat_name]['part'] > 0) $non_zero5++;
-      if ($ag_tikan['mats'][$mat_name]['part'] > 0) $non_zero_tikan++;
-      if ($ag_tkedelai['mats'][$mat_name]['part'] > 0) $non_zero_tkedelai++;
+      // if ($ag_tikan['mats'][$mat_name]['part'] > 0) $non_zero_tikan++;
+      // if ($ag_tkedelai['mats'][$mat_name]['part'] > 0) $non_zero_tkedelai++;
       if ($ag_mmat['mats'][$mat_name]['part'] > 0) $non_zero_mmat++;
       if ($ag_mpop['mats'][$mat_name]['part'] > 0) $non_zero_mpop++;
     }
@@ -1309,8 +1311,8 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $ag3['non_zero'] = $non_zero3;
     $ag4['non_zero'] = $non_zero4;
     $ag5['non_zero'] = $non_zero5;
-    $ag_tikan['non_zero'] = $non_zero_tikan;
-    $ag_tkedelai['non_zero'] = $non_zero_tkedelai;
+    // $ag_tikan['non_zero'] = $non_zero_tikan;
+    // $ag_tkedelai['non_zero'] = $non_zero_tkedelai;
     $ag_mmat['non_zero'] = $non_zero_mmat;
     $ag_mpop['non_zero'] = $non_zero_mpop;
 
@@ -1319,8 +1321,8 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $ag3['ops'] = "mutation: $mut_type 3";
     $ag4['ops'] = "mutation: $mut_type 4";
     $ag5['ops'] = "mutation: $mut_type 5";
-    $ag_tikan['ops'] = "mutation: $mut_type tikan";
-    $ag_tkedelai['ops'] = "mutation: $mut_type tkedelai";
+    // $ag_tikan['ops'] = "mutation: $mut_type tikan";
+    // $ag_tkedelai['ops'] = "mutation: $mut_type tkedelai";
     $ag_mmat['ops'] = "mutation: $mut_type merge mat";
     $ag_mpop['ops'] = "mutation: $mut_type by pop";
     // print_rdie($ag1);
@@ -1378,6 +1380,8 @@ function ga_dist_mat_part(array $aga, array $agb): float
     $mat_part_dists[] = abs($mat_part_a - $mat_part_b);
 
     // $dbg[] = array($mat_part_a, $mat_part_b);
+    // if (!is_zero($mat_part_a) && is_zero($mat_perc_a)) print_rdie(array('FATAL ERROR', $aga['mats'][$amat_name]));
+    // if (!is_zero($mat_part_b) && is_zero($mat_perc_b)) print_rdie(array('FATAL ERROR', $agb['mats'][$amat_name]));
   }
   // print_rdie($mat_part_dists);
 
@@ -1388,6 +1392,33 @@ function ga_dist_mat_part(array $aga, array $agb): float
 }
 
 
+/*
+Hasil 0 sampai 100 kalau part_percent dalam satuan 0 sampai 100.
+Hasil 5 berarti 5% dari total pakan berbeda.
+*/
+function ga_dist_mat_part_l1(array $aga, array $agb): float
+{
+  global $master_matr_arr;
+
+  $mat_names = array_keys($master_matr_arr);
+  $sum_abs_diff = 0.0;
+  foreach ($mat_names as $amat_name) {
+    $mat_part_a = (float) $aga['mats'][$amat_name]['part'];
+    $mat_part_b = (float) $agb['mats'][$amat_name]['part'];
+    $mat_perc_a = (float) $aga['mats'][$amat_name]['part_percent'];
+    $mat_perc_b = (float) $agb['mats'][$amat_name]['part_percent'];
+
+    // Guard against stale or missing percent
+    if (!is_zero($mat_part_a) && is_zero($mat_perc_a)) print_rdie(array('FATAL ERROR', $aga['mats'][$amat_name]));
+    if (!is_zero($mat_part_b) && is_zero($mat_perc_b)) print_rdie(array('FATAL ERROR', $agb['mats'][$amat_name]));
+
+    $sum_abs_diff += abs($mat_perc_a - $mat_perc_b);
+  }
+
+  // Half of the L1 distance = percent of the recipe that must be changed to match
+  return $sum_abs_diff / 2.0;
+}
+
 function ga_is_good_agent_to_agent(array $aga, array $agb): bool
 {
   $is_good = true;
@@ -1397,6 +1428,10 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
     $dist_mat = ga_dist_mat_part($aga, $agb);
     $is_good = $dist_mat > 0.5;
   }
+  // if ($is_good) {
+  //   $dist_mat = ga_dist_mat_part_l1($aga, $agb);
+  //   $is_good = $dist_mat > 1; // in percent
+  // }
 
   // check nutrition distance
   if ($is_good) {

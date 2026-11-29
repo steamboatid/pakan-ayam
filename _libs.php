@@ -37,21 +37,52 @@ function is_zero(int|float $a, int $precision = 5): bool
   return $aa < 1;
 }
 
+
+function random_normal_standard(): float
+{
+  global $prng;
+
+  // Box-Muller: always exactly 2 draws, no loop
+  $u1 = $prng->get_float(0.0, 1.0); // [0, 1)
+  $u2 = $prng->get_float(0.0, 1.0);
+
+  // 1 - u1 is in (0, 1], so log() never sees 0
+  return sqrt(-2.0 * log(1.0 - $u1)) * cos(2.0 * M_PI * $u2);
+}
+
 function random_float(float $min, float $max): float
 {
   global $prng;
   $amin = min($min, $max);
   $amax = max($min, $max);
-  // return (float) (new Random\Randomizer())->getFloat($amin, $amax);
-  return (float) $prng->get_float($amin, $amax);
+  // return (float) $prng->get_float($amin, $amax);
+
+  if ($amin === $amax) {
+    return $amin;
+  }
+
+  $mean = ($amin + $amax) / 2.0;
+  $sigma = ($amax - $amin) / 4.0; // 6=normal, 4=lebar, 8=fokus di tengah
+  $value = $mean + ($sigma * random_normal_standard());
+
+  // Clamp, no loop
+  return max($amin, min($amax, $value));
 }
 
-function random_integer(int $min, int $max): float
+function random_integer(int $min, int $max): int
 {
   global $prng;
   $amin = min($min, $max);
   $amax = max($min, $max);
-  return (float) $prng->get_int($amin, $amax);
+  // return (int) $prng->get_int($amin, $amax);
+
+  $mean = ($amin + $amax) / 2.0;
+  // +1 because rounding covers [min - 0.5, max + 0.5]
+  $sigma = ($amax - $amin + 1) / 4.0; // 6=normal, 4=lebar, 8=fokus di tengah
+  $value = (int) round($mean + ($sigma * random_normal_standard()));
+
+  // Clamp, no loop
+  return max($amin, min($amax, $value));
 }
 
 function is_ayam_starter(): bool
