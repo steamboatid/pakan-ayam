@@ -22,6 +22,8 @@ function ga_compute_agent_fitness(array &$aagent)
   global $lemak_max, $serat_max;
   global $master_matr_arr, $def_mix_cap;
 
+  if (isset($aagent['fitdone']) && $aagent['fitdone']) return;
+
 
   $aagent['str_mul'] = '';
   $aagent['err'] = '';
@@ -342,6 +344,7 @@ function ga_compute_agent_fitness(array &$aagent)
   // dbg fit_mul
   $aagent['str_mul'] = implode(', ', $str_mul);
   $aagent['err'] = implode(', ', $str_err);
+  $aagent['fitdone'] = true;
 
   // print_rdie($aagent);
 }
@@ -362,6 +365,7 @@ function ga_compute_agent_nutrition_percent(array &$aagent)
     'serat' => 0,
     'lain' => 0,
     'kkalkg' => 0, // kilo kalori per kg
+    'fitdone' => false
   ));
   // print_rdie($aagent);
 
@@ -683,8 +687,11 @@ function ga_compute_agent_part_percent_price(array &$aagent)
     'avg_part' => $avg_part,
     'min_percent' => $min_percent,
     'max_percent' => $max_percent,
+
+    // reset
     'fitness' => PHP_INT_MAX,
     'err' => '',
+    'fitdone' => false,
   );
 
   $aagent = array_replace($aagent, $new_props);
