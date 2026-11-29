@@ -1544,14 +1544,6 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
       // ga_is_good_agent_single($aagent) &&
       ga_is_good_agent_to_population($main_pop, $aagent)
     ) {
-
-      // if new agent is cheaper, set new fitness
-      if ($b2) {
-        // $aagent['fitness'] = $best_fitness + ($del_fitness * 0.1);
-        $aagent['fitness'] = max($best_fitness, $aagent['fitness'] - ($del_fitness * 0.5));
-        $aagent['fitdone'] = true;
-      }
-
       $main_pop[] = $aagent;
       $good_num++;
     } else {
