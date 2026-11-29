@@ -78,7 +78,7 @@ unset($master_matr_arr['tkangkung']); // masuk suplemen
 //----- NEW LIMIT FOR AYAM BURAS PEDAGING
 mod_material_max_min_perc('tgaplek', 99);
 mod_material_max_min_perc('tkedelai', 50);
-mod_material_max_min_perc('tampkedelai', 50);
+// mod_material_max_min_perc('tampkedelai', 50); // batasi ketat karena kadar garam tinggi
 mod_material_max_min_perc('tbkopra', 25);
 mod_material_max_min_perc('jagung', 15, 10);
 

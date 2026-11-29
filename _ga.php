@@ -910,7 +910,7 @@ function ga_doing_crossover(array $aga, array $agb): array
 
   $ag1 = $aga; // blx alpha
   $ag2 = $aga; // middle
-  $ag3 = $aga; // add
+  $ag3 = $aga; // add: A+B
   $ag4 = $aga; // max
   $ag5 = $aga; // min
   $ag6 = $aga; // geo mean
@@ -1483,11 +1483,16 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
   // }
 
   if ($is_good) {
+    $ba = $aga['fitdone'] ?? false;
+    $bb = $agb['fitdone'] ?? false;
+
     // check fitness
-    $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
-    $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
-    $pro_fitness = round($del_fitness / $max_fitness * 100);
-    $is_good = $pro_fitness > 5; // more than 5% difference in fitness
+    if ($ba && $bb) {
+      $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
+      $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
+      $pro_fitness = round($del_fitness / $max_fitness * 100);
+      $is_good = $pro_fitness > 5; // more than 5% difference in fitness
+    }
   }
 
   return $is_good;
@@ -1519,6 +1524,9 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
   $worst_fitness = (float) $agent_worst['fitness'];
   $worst_price = (float) $agent_worst['price_per_kg'];
 
+  $best_fitness = (float) $main_pop[0]['fitness'];
+  $del_fitness = abs($best_fitness - $worst_fitness);
+
   $good_num = 0;
   foreach ($res_pop as $idx => $aagent) {
     $aagent_fitness = (float) $aagent['fitness'];
@@ -1536,6 +1544,14 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
       // ga_is_good_agent_single($aagent) &&
       ga_is_good_agent_to_population($main_pop, $aagent)
     ) {
+
+      // if new agent is cheaper, set new fitness
+      if ($b2) {
+        // $aagent['fitness'] = $best_fitness + ($del_fitness * 0.1);
+        $aagent['fitness'] = max($best_fitness, $aagent['fitness'] - ($del_fitness * 0.5));
+        $aagent['fitdone'] = true;
+      }
+
       $main_pop[] = $aagent;
       $good_num++;
     } else {
@@ -1650,6 +1666,7 @@ function ga_main_loop(
   $pre_best_fit = PHP_INT_MAX;
   $unchanged_loop = 0;
   $all_good = 0;
+  $doing_stop = false;
 
   for ($gen_loop = 0; $gen_loop < $max_gen; $gen_loop++) {
     // select + tournament
@@ -1681,6 +1698,7 @@ function ga_main_loop(
       if ($dolongloop) {
         $max_gen += $max_gen_delta * $inc_good;
         $unchanged_loop -= 100;
+        $doing_stop = false;
       }
     }
 
@@ -1707,7 +1725,6 @@ function ga_main_loop(
     // print_r(array_keys($main_pop));
 
     //----- LOOP control
-    $doing_stop = false;
     $del_price = abs($best_price - $worst_price);
     $del_fitness = abs($best_fitness - $worst_fitness);
     // if (is_zero($del_fitness)) break;
@@ -1717,6 +1734,7 @@ function ga_main_loop(
       $pro_fitness = (float) abs($del_fitness / $worst_fitness * 100);
       // if ($pro_fitness < 5) break;
       if ($pro_fitness < 5) $doing_stop = true;
+      else $doing_stop = false;
     }
 
     // check if best fitness not changed after N loop
@@ -1724,6 +1742,7 @@ function ga_main_loop(
     if (!is_zero($del_fit_pre)) {
       $unchanged_loop = 0;
       $pre_best_fit = $best_fitness;
+      $doing_stop = false;
     } else {
       $unchanged_loop++;
       // if ($unchanged_loop > 1000) break;
@@ -1749,6 +1768,7 @@ function ga_main_loop(
       if ($ccount <= 6) {
         $max_gen += $max_gen_delta;
         $unchanged_loop -= 100;
+        $doing_stop = false;
       }
 
       echo "\t\t bp=$bp_min_price, good=$bp_good_count, cc=$ccount \n";
