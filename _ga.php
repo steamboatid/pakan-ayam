@@ -23,7 +23,7 @@ function ga_compute_agent_fitness(array &$aagent)
   global $master_matr_arr, $def_mix_cap;
   global $lowest_price;
 
-  if (isset($aagent['fitdone']) && $aagent['fitdone']) return;
+  if (isset($aagent['fit_done']) && $aagent['fit_done']) return;
 
 
   $aagent['str_mul'] = '';
@@ -137,7 +137,7 @@ function ga_compute_agent_fitness(array &$aagent)
 
   if ((!$ok_prote && $ok_karbo) || ($ok_prote && !$ok_karbo)) {
     $fit_mul *= 70;
-    $aagent['err'] = 'prote-karbo-mismatch';
+    $str_err[] = 'prote-karbo-mismatch';
     $str_mul[] = 'prote-karbo-mismatch';
   }
 
@@ -298,7 +298,6 @@ function ga_compute_agent_fitness(array &$aagent)
 
   // make sure always bigger 1000 for division rounding at fitness below
   if ($aagent['price_per_kg'] < 1000) {
-    $aagent['err'] = 'price too LOW';
     $fit_mul *= 900;
     $str_mul[] = 'price-min';
   }
@@ -354,7 +353,8 @@ function ga_compute_agent_fitness(array &$aagent)
   // dbg fit_mul
   $aagent['str_mul'] = implode(', ', $str_mul);
   $aagent['err'] = implode(', ', $str_err);
-  $aagent['fitdone'] = true;
+  $aagent['fit_done'] = true;
+  $aagent['fit_mul'] = $fit_mul;
 
   // print_rdie($aagent);
 }
@@ -375,7 +375,7 @@ function ga_compute_agent_nutrition_percent(array &$aagent)
     'serat' => 0,
     'lain' => 0,
     'kkalkg' => 0, // kilo kalori per kg
-    'fitdone' => false
+    'fit_done' => false
   ));
   // print_rdie($aagent);
 
@@ -701,7 +701,7 @@ function ga_compute_agent_part_percent_price(array &$aagent)
     // reset
     'fitness' => PHP_INT_MAX,
     'err' => '',
-    'fitdone' => false,
+    'fit_done' => false,
   );
 
   $aagent = array_replace($aagent, $new_props);
@@ -1493,8 +1493,8 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
   // }
 
   if ($is_good) {
-    $ba = $aga['fitdone'] ?? false;
-    $bb = $agb['fitdone'] ?? false;
+    $ba = $aga['fit_done'] ?? false;
+    $bb = $agb['fit_done'] ?? false;
 
     // check fitness
     if ($ba && $bb) {
@@ -1614,7 +1614,7 @@ function ga_print_agent(array $aagent, string $pre = '')
   $ops_str = !empty($aagent['ops']) ? $aagent['ops'] : '';
   $final = sprintf(
     // "\n%s \tProtein=%-.1f%% \tKarbo=%-.1f%% \tLemak=%-.1f%% \tSerat=%-.1f%% \tKal=%-.0f kkal/kg \tPrice=%s %s Mul=%s Fit=%-.2f nz=%d ops=%s \n%s \n",
-    "\n%s \tProtein=%-.1f%% \tKarbo=%-.1f%% \tLemak=%-.1f%% \tSerat=%-.1f%% \tKal=%-.0f kkal/kg \tPrice=%s %s Mul=%s Fit=%-.2f nz=%d \n%s \n",
+    "\n%s \tProtein=%-.1f%% \tKarbo=%-.1f%% \tLemak=%-.1f%% \tSerat=%-.1f%% \tKal=%-.0f kkal/kg \tPrice=%s %s Mul=%s,%-.3f Fit=%-.2f nz=%d \n%s \n",
     $pre,
     round($aagent['protein'], 1),
     round($aagent['karbo'], 1),
@@ -1624,6 +1624,7 @@ function ga_print_agent(array $aagent, string $pre = '')
     $price_kg,
     $the_err,
     $aagent['str_mul'],
+    $aagent['fit_mul'],
     $aagent['fitness'],
     $aagent['non_zero'],
     // $ops_str,
