@@ -37,16 +37,16 @@ function ga_compute_agent_fitness(array &$aagent)
   $str_err = array();
 
   // bad agents
-  $nz_lo = 1;
+  $nz_lo = 2;
   $nz_hi = 7;
   if (!is_ayam_starter() && $aagent['non_zero'] <= $nz_lo) {
-    $fit_mul *= 2;
+    $fit_mul *= 200;
     $str_mul[] = "nonzero <= $nz_lo";
     $str_err[] = "non zero <= $nz_lo ";
   }
   //---
   elseif ($aagent['non_zero'] > $nz_hi) {
-    $fit_mul *= 3;
+    $fit_mul *= 30;
     $str_mul[] = "nonzero > $nz_hi";
     $str_err[] = "non zero > $nz_hi";
   }
@@ -83,7 +83,7 @@ function ga_compute_agent_fitness(array &$aagent)
 
   if ($aagent['lemak'] > $lemak_max) {
     // $fit_mul *= 2;
-    $fit_mul *= get_fitmul_penalty_maxmin(2, $aagent['lemak'], $lemak_max);
+    $fit_mul *= get_fitmul_penalty_maxmin(200, $aagent['lemak'], $lemak_max);
 
     $str_err[] = 'lemak too high';
     $str_mul[] = 'lemak-max';
@@ -91,7 +91,7 @@ function ga_compute_agent_fitness(array &$aagent)
 
   if ($aagent['serat'] > $serat_max) {
     // $fit_mul *= 2;
-    $fit_mul *= get_fitmul_penalty_maxmin(2, $aagent['serat'], $serat_max);
+    $fit_mul *= get_fitmul_penalty_maxmin(200, $aagent['serat'], $serat_max);
 
     $str_mul[] = 'serat-max';
     $str_err[] = 'serat too high';
@@ -1661,7 +1661,7 @@ function ga_main_loop(
     $mu_pop_b = ga_mutation($mate_pop, 'mate');
     if (count($mu_pop_b) >= 3) $cr_pop_b = ga_crossover($mu_pop_b);
 
-    // $mu_pop_c = ga_mutation($cheap_agents, 'cheaps');
+    $mu_pop_c = ga_mutation($cheap_agents, 'cheaps');
     // if (count($mu_pop_c) >= 3) $cr_pop_c = ga_crossover($mu_pop_c);
 
 
