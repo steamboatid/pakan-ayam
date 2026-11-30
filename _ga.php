@@ -1655,7 +1655,7 @@ function ga_main_loop(
 
     $cr_pop2 = array();
     $cr_pop3 = array();
-    // if (count($mu_pop1) >= 3) $cr_pop2 = ga_crossover($mu_pop1);
+    if (count($mu_pop1) >= 3) $cr_pop2 = ga_crossover($mu_pop1);
     // if (count($mu_pop3) >= 3) $cr_pop3 = ga_crossover($mu_pop3);
 
     // merge all ops
