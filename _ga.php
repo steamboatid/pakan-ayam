@@ -1640,26 +1640,33 @@ function ga_main_loop(
   $doing_stop = false;
 
   for ($gen_loop = 0; $gen_loop < $max_gen; $gen_loop++) {
+
+    // init array
+    $mu_pop_a = array();
+    $mu_pop_b = array();
+    $mu_pop_c = array();
+    $cr_pop_a = array();
+    $cr_pop_b = array();
+    $cr_pop_c = array();
+
     // select + tournament
     $mate_pop = ga_select($main_pop);
 
-    // crossover
-    $cr_pop = ga_crossover($mate_pop);
+    // A
+    $cr_pop_a = ga_crossover($mate_pop);
+    $mu_pop_a = ga_mutation($cr_pop_a, 'cr');
     // print_rdie($cr_pop);
 
-    // mutation
-    $mu_pop1 = ga_mutation($mate_pop, 'mate');
-    $mu_pop2 = ga_mutation($cr_pop, 'cr');
-    $mu_pop3 = ga_mutation($cheap_agents, 'cheaps');
-    // print_rdie($mu_pop2);
+    // B
+    $mu_pop_b = ga_mutation($mate_pop, 'mate');
+    if (count($mu_pop_b) >= 3) $cr_pop_b = ga_crossover($mu_pop_b);
 
-    $cr_pop2 = array();
-    $cr_pop3 = array();
-    if (count($mu_pop1) >= 3) $cr_pop2 = ga_crossover($mu_pop1);
-    // if (count($mu_pop3) >= 3) $cr_pop3 = ga_crossover($mu_pop3);
+    // $mu_pop_c = ga_mutation($cheap_agents, 'cheaps');
+    // if (count($mu_pop_c) >= 3) $cr_pop_c = ga_crossover($mu_pop_c);
+
 
     // merge all ops
-    $res_pop = array_merge($cr_pop, $mu_pop1, $mu_pop2, $mu_pop3, $cr_pop2, $cr_pop3);
+    $res_pop = array_merge($cr_pop_a, $mu_pop_a, $cr_pop_b, $mu_pop_b, $cr_pop_c, $mu_pop_c);
     ga_compute_population($res_pop);
 
     // merge main pop, delete bad agents
@@ -1694,7 +1701,7 @@ function ga_main_loop(
     $worst_price = (float) $agent_worst['price_per_kg'];
     $worst_price = round($worst_price);
     $ccheap = count($cheap_agents);
-    $mut_cheap = count($mu_pop3);
+    $mut_cheap = count($mu_pop_c);
 
     if ($doverbose)
       echo "\n LOOP=$gen_loop of $max_gen \tbest=$best_price,$best_fitness \tworst=$worst_price,$worst_fitness \tcheap=$ccheap,$mut_cheap";
