@@ -218,7 +218,7 @@ function ga_compute_agent_fitness(array &$aagent)
     is_mat_used_by_agent($aagent, 'jagung') ||
     is_mat_used_by_agent($aagent, 'tgaplek')
   ) {
-    $fit_mul *= 0.6;
+    $fit_mul *= 0.9;
   }
   // if (
   //   is_mat_used_by_agent($aagent, 'bekatul') &&
@@ -235,7 +235,7 @@ function ga_compute_agent_fitness(array &$aagent)
     is_mat_used_by_agent($aagent, 'tikan27') ||
     is_mat_used_by_agent($aagent, 'tkedelai')
   ) {
-    $fit_mul *= 0.2;
+    $fit_mul *= 0.7;
   }
   // if (
   //   is_mat_used_by_agent($aagent, 'tikan27') &&
