@@ -340,11 +340,11 @@ function ga_compute_agent_fitness(array &$aagent)
   // print_rdie($mkalkg_pow);
 
 
-  // check+update lowest price
-  if ($price_per_kg < $lowest_price && empty($str_mul) && empty($str_err)) {
-    $lowest_price = $price_per_kg;
-    $fit_mul *= 0.001;
-  }
+  // // check+update lowest price
+  // if ($price_per_kg < $lowest_price && empty($str_mul) && empty($str_err)) {
+  //   $lowest_price = $price_per_kg;
+  //   $fit_mul *= 0.1;
+  // }
 
 
   $fitness = $price_pow * $parts_config / $karbo_protein * $lemak_serat / $mkalkg_pow * $fit_mul;
@@ -923,8 +923,8 @@ function ga_doing_crossover(array $aga, array $agb): array
   $ag3 = $aga; // add: A+B
   $ag4 = $aga; // max
   $ag5 = $aga; // min
-  $ag6 = $aga; // geo mean
-  $ag7 = $aga; // 1 value of any parent
+  // $ag6 = $aga; // geo mean
+  // $ag7 = $aga; // 1 value of any parent
   // print_rdie($ag1);
 
   $matr_arr_idx = array_keys($master_matr_arr);
@@ -961,11 +961,11 @@ function ga_doing_crossover(array $aga, array $agb): array
     // min
     $ag5['mats'][$mat_name]['part'] = round($amin, 1);
 
-    // geo mean
-    $ag6['mats'][$mat_name]['part'] = is_zero($bmin) && is_zero($bmin) ? 0 : max(0.1, round(sqrt($bmin * $bmax), 1));
+    // // geo mean
+    // $ag6['mats'][$mat_name]['part'] = is_zero($bmin) && is_zero($bmax) ? 0 : max(0.1, round(sqrt($bmin * $bmax), 1));
 
-    // 1 value of any parent
-    $ag7['mats'][$mat_name]['part'] = random_integer(1, 10) <= 5 ? round($vala, 1) : round($valb, 1);
+    // // 1 value of any parent
+    // $ag7['mats'][$mat_name]['part'] = random_integer(1, 10) <= 5 ? round($vala, 1) : round($valb, 1);
 
 
     // forcing crum always exists
@@ -977,57 +977,22 @@ function ga_doing_crossover(array $aga, array $agb): array
       $ag3['mats'][$mat_name]['part'] = max($ag3['mats'][$mat_name]['part'], $amust_min);
       $ag4['mats'][$mat_name]['part'] = max($ag4['mats'][$mat_name]['part'], $amust_min);
       $ag5['mats'][$mat_name]['part'] = max($ag5['mats'][$mat_name]['part'], $amust_min);
-      $ag6['mats'][$mat_name]['part'] = max($ag6['mats'][$mat_name]['part'], $amust_min);
-      $ag7['mats'][$mat_name]['part'] = max($ag7['mats'][$mat_name]['part'], $amust_min);
+      // $ag6['mats'][$mat_name]['part'] = max($ag6['mats'][$mat_name]['part'], $amust_min);
+      // $ag7['mats'][$mat_name]['part'] = max($ag7['mats'][$mat_name]['part'], $amust_min);
     }
   }
   // print_rdie($ag4);
 
-  // compute non_zero
-  $non_zero1 = 0;
-  $non_zero2 = 0;
-  $non_zero3 = 0;
-  $non_zero4 = 0;
-  $non_zero5 = 0;
-  $non_zero6 = 0;
-  $non_zero7 = 0;
-  foreach ($matr_arr_idx as $mat_name) {
-    if ($ag1['mats'][$mat_name]['part'] > 0) $non_zero1++;
-    if ($ag2['mats'][$mat_name]['part'] > 0) $non_zero2++;
-    if ($ag3['mats'][$mat_name]['part'] > 0) $non_zero3++;
-    if ($ag4['mats'][$mat_name]['part'] > 0) $non_zero4++;
-    if ($ag5['mats'][$mat_name]['part'] > 0) $non_zero5++;
-    if ($ag6['mats'][$mat_name]['part'] > 0) $non_zero6++;
-    if ($ag7['mats'][$mat_name]['part'] > 0) $non_zero7++;
-  }
+  $the_pop = array();
+  if (ga_update_agent_non_zero_ops($ag1, "crossover: 1")) $the_pop[] = $ag1;
+  if (ga_update_agent_non_zero_ops($ag2, "crossover: 2")) $the_pop[] = $ag2;
+  if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3;
+  if (ga_update_agent_non_zero_ops($ag4, "crossover: 4")) $the_pop[] = $ag4;
+  if (ga_update_agent_non_zero_ops($ag5, "crossover: 5")) $the_pop[] = $ag5;
+  // if (ga_update_agent_non_zero_ops($ag6, "crossover: 6")) $the_pop[] = $ag6;
+  // if (ga_update_agent_non_zero_ops($ag7, "crossover: 7")) $the_pop[] = $ag7;
 
-
-  $ag1['non_zero'] = $non_zero1;
-  $ag2['non_zero'] = $non_zero2;
-  $ag3['non_zero'] = $non_zero3;
-  $ag4['non_zero'] = $non_zero4;
-  $ag5['non_zero'] = $non_zero5;
-  $ag6['non_zero'] = $non_zero6;
-  $ag7['non_zero'] = $non_zero7;
-
-  $ag1['ops'] = 'crossover1';
-  $ag2['ops'] = 'crossover2';
-  $ag3['ops'] = 'crossover3';
-  $ag4['ops'] = 'crossover4';
-  $ag5['ops'] = 'crossover5';
-  $ag6['ops'] = 'crossover6';
-  $ag7['ops'] = 'crossover7';
-
-  $ags = array();
-  if ($non_zero1 > 0) $ags[] = $ag1;
-  if ($non_zero2 > 0) $ags[] = $ag2;
-  if ($non_zero3 > 0) $ags[] = $ag3;
-  if ($non_zero4 > 0) $ags[] = $ag4;
-  if ($non_zero5 > 0) $ags[] = $ag5;
-  if ($non_zero6 > 0) $ags[] = $ag6;
-  if ($non_zero7 > 0) $ags[] = $ag7;
-
-  return $ags;
+  return $the_pop;
 }
 
 function ga_crossover(array $apop): array
@@ -1173,26 +1138,85 @@ function ga_mutate_by_pop(array $apop, array &$aagent)
   }
   // print_rdie($min_part);
 
-  // // normalize
-  // if ($min_part > 1) {
-  //   foreach ($matr_arr_idx as $amat_name) {
-  //     $aagent['mats'][$amat_name]['part'] = round($aagent['mats'][$amat_name]['part'] / $min_part, 1);
-  //   }
-  //   // print_rdie($aagent['mats']);
-  // }
-
   $aagent['non_zero'] = $non_zero;
-  ga_merge_agent_material($aagent, 10);
+  // ga_merge_agent_material($aagent, 10);
   // print_rdie($aagent);
   // print_rdie($aagent['mats']);
 }
 
-function ga_mutation(array $apop, string $mut_type = ''): array
+/**
+ * Aggregate Mate Pool Mutation
+ */
+function ga_mutate_by_pop_ampm(array $apop, string $mut_kind): array
 {
   global $master_matr_arr, $def_mix_cap;
 
   $num = count($apop);
-  // if ($num < 3) print_rdie('FATAL ERROR');
+  if ($num < 2) return array();
+
+  $matr_arr_idx = array_keys($master_matr_arr);
+
+  $ag_min = $apop[0];
+  $ag_max = $apop[0];
+  $ag_mid = $apop[0];
+  $ag_rnd = $apop[0];
+  $ag_sum = $apop[0];
+
+  foreach ($matr_arr_idx as $amat_name) {
+    $ag_parts = array();
+    for ($i = 0; $i < $num; $i++) {
+      $ag = $apop[$i];
+      $ag_parts[] = $ag['mats'][$amat_name]['part'];
+    }
+
+    $asum = array_sum($ag_parts);
+    $amin = min($ag_parts);
+    $amax = max($ag_parts);
+    $ag_sum['mats'][$amat_name]['part'] = $asum;
+    $ag_min['mats'][$amat_name]['part'] = $amin;
+    $ag_max['mats'][$amat_name]['part'] = $amax;
+    $ag_mid['mats'][$amat_name]['part'] = ($amax + $amin) / 2;
+    $ag_rnd['mats'][$amat_name]['part'] = random_float($amin, $amax);
+  }
+
+  $rets = array();
+  if (ga_update_agent_non_zero_ops($ag_sum, "mutate: ampm sum $mut_kind")) $rets[] = $ag_sum;
+  if (ga_update_agent_non_zero_ops($ag_min, "mutate: ampm min $mut_kind")) $rets[] = $ag_min;
+  if (ga_update_agent_non_zero_ops($ag_max, "mutate: ampm max $mut_kind")) $rets[] = $ag_max;
+  if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm mid $mut_kind")) $rets[] = $ag_mid;
+  if (ga_update_agent_non_zero_ops($ag_rnd, "mutate: ampm random $mut_kind")) $rets[] = $ag_rnd;
+
+  return $rets;
+}
+
+function ga_update_agent_non_zero_ops(array &$aagent, string $ops = ''): int
+{
+  global $master_matr_arr, $def_mix_cap;
+
+  $matr_arr_idx = array_keys($master_matr_arr);
+  $non_zero = 0;
+
+  foreach ($matr_arr_idx as $mat_name) {
+    if ($aagent['mats'][$mat_name]['part'] > 0) $non_zero++;
+  }
+
+  if ($non_zero > 0) {
+    ga_compute_agent_part_percent_price($aagent);
+    ga_fix_agent_mat_part($aagent);
+  }
+
+  $aagent['non_zero'] = $non_zero;
+  $aagent['ops'] = $ops;
+
+  return $non_zero;
+}
+
+function ga_mutation(array $apop, string $mut_kind): array
+{
+  global $master_matr_arr, $def_mix_cap;
+
+  $num = count($apop);
+  if ($num < 1) return array();
 
   $matr_arr_idx = array_keys($master_matr_arr);
   $the_pop = array();
@@ -1201,15 +1225,11 @@ function ga_mutation(array $apop, string $mut_type = ''): array
   for ($i = 0; $i < $num; $i++) {
     $aga = $apop[$i];
     $ag1 = $aga; // add/reduce random, +/- 5%
-    $ag2 = $aga; // divide 1.01-10
-    $ag3 = $aga; // unzero
-    $ag4 = $aga; // zero one material
-    $ag5 = $aga; // multiply by 1.01-2.1
-
-    // $ag_tikan = $aga; // forcing tikan
-    // $ag_tkedelai = $aga; // forcing tkedelai
+    $ag2 = $aga; // multiply by 0.01, 0.999
+    $ag3 = $aga; // multiply by 1.01-2.1
+    $ag4 = $aga; // unzero
+    $ag5 = $aga; // zero one material
     $ag_mmat = $aga; // merge materials
-    $ag_mpop = $aga; // mutate by pop
 
     $done1 = 0;
     $done2 = 0;
@@ -1217,11 +1237,15 @@ function ga_mutation(array $apop, string $mut_type = ''): array
     $done4 = 0;
     $done5 = 0;
 
+    /*
     array_shuffle($matr_arr_idx);
     foreach ($matr_arr_idx as $mat_name) {
 
+      $done_all = $done1 + $done2 + $done3 + $done4 + $done5;
+      // if ($done_all > 0) break;
+
       // add/reduce random part
-      if ($done1 < 1 && !is_zero($ag1['mats'][$mat_name]['part'])) {
+      if ($done_all < 1 && !is_zero($ag1['mats'][$mat_name]['part'])) {
         $apart = (float) round($ag1['mats'][$mat_name]['part'], 1);
         $add_perc = round(random_float(-5, 5), 1); // may plus or negative, percent
         $add_part = $add_perc / 100 * $apart;
@@ -1231,32 +1255,32 @@ function ga_mutation(array $apop, string $mut_type = ''): array
         }
       }
 
-      // divide part by 1.01-10
-      if ($done2 < 1 && !is_zero($ag2['mats'][$mat_name]['part'])) {
-        $div_part = round(random_float(1.01, 10), 3);
-        $ag2['mats'][$mat_name]['part'] = round($ag2['mats'][$mat_name]['part'] / $div_part, 1);
+      // multiply part by 0.01, 0.999
+      if ($done_all < 1 && !is_zero($ag2['mats'][$mat_name]['part'])) {
+        $small_part = round(random_float(0.01, 0.999), 3);
+        $ag2['mats'][$mat_name]['part'] = round($ag2['mats'][$mat_name]['part'] * $small_part, 1);
         $done2++;
       }
 
+      // multiply by factor: 1.01-2.1
+      if ($done_all < 1 && !is_zero($ag3['mats'][$mat_name]['part'])) {
+        $mul_part = round(random_float(1.01, 2.1), 3);
+        $ag3['mats'][$mat_name]['part'] *= $mul_part;
+        $done3++;
+      }
+
       // unzero empty part
-      if ($done3 < 1 && is_zero($ag3['mats'][$mat_name]['part'])) {
+      if ($done_all < 1 && is_zero($ag4['mats'][$mat_name]['part'])) {
         $not_zero_part = round(random_float(0, 3), 1);
         if ($not_zero_part > 0) {
-          $ag3['mats'][$mat_name]['part'] = $not_zero_part;
-          $done3++;
+          $ag4['mats'][$mat_name]['part'] = $not_zero_part;
+          $done4++;
         }
       }
 
       // zero one material
-      if ($done4 < 1 && !is_zero($ag4['mats'][$mat_name]['part'])) {
-        $ag4['mats'][$mat_name]['part'] = 0.0;
-        $done4++;
-      }
-
-      // multiply by factor: 1.01-2.1
-      if ($done5 < 1 && !is_zero($ag5['mats'][$mat_name]['part'])) {
-        $mul_part = round(random_float(1.01, 2.1), 3);
-        $ag5['mats'][$mat_name]['part'] *= $mul_part;
+      if ($done_all < 1 && !is_zero($ag5['mats'][$mat_name]['part'])) {
+        $ag5['mats'][$mat_name]['part'] = 0.0;
         $done5++;
       }
 
@@ -1276,86 +1300,30 @@ function ga_mutation(array $apop, string $mut_type = ''): array
         $ag4['mats'][$mat_name]['part'] = max($ag4['mats'][$mat_name]['part'], $amust_min);
         $ag5['mats'][$mat_name]['part'] = max($ag5['mats'][$mat_name]['part'], $amust_min);
       }
-
-      $done_all = $done1 + $done2 + $done3 + $done4 + $done5;
-      if ($done_all > 0) break;
-    }
+    } // foreach mat
     // print_rdie(array($done1, $done2, $done3, $done4, $done5));
 
-    // forcing tikan
-    $mat_name = 'tikan27';
-    if (isset($ag_tikan['mats'][$mat_name])) {
-      $ag_tikan['mats'][$mat_name]['part'] = random_float(0.5, 2.1);
-    }
-
-    // forcing tkedelai
-    $mat_name = 'tkedelai';
-    if (isset($ag_tkedelai['mats'][$mat_name])) {
-      $ag_tkedelai['mats'][$mat_name]['part'] = random_float(0.5, 2.1);
-    }
+    // compute non_zero
+    if (ga_update_agent_non_zero_ops($ag1, "mutate: 1 $mut_kind")) $the_pop[] = $ag1;
+    if (ga_update_agent_non_zero_ops($ag2, "mutate: 2 $mut_kind")) $the_pop[] = $ag2;
+    if (ga_update_agent_non_zero_ops($ag3, "mutate: 3 $mut_kind")) $the_pop[] = $ag3;
+    if (ga_update_agent_non_zero_ops($ag4, "mutate: 4 $mut_kind")) $the_pop[] = $ag4;
+    if (ga_update_agent_non_zero_ops($ag5, "mutate: 5 $mut_kind")) $the_pop[] = $ag5;
+    //*/
 
     // merge similar materials
     ga_merge_agent_material($ag_mmat);
-
-    // mutate by pop
-    ga_mutate_by_pop($apop, $ag_mpop);
-
-    // compute non_zero
-    $non_zero1 = 0;
-    $non_zero2 = 0;
-    $non_zero3 = 0;
-    $non_zero4 = 0;
-    $non_zero5 = 0;
-    // $non_zero_tikan = 0;
-    // $non_zero_tkedelai = 0;
-    $non_zero_mmat = 0;
-    $non_zero_mpop = 0;
-
-    foreach ($matr_arr_idx as $mat_name) {
-      if ($ag1['mats'][$mat_name]['part'] > 0) $non_zero1++;
-      if ($ag2['mats'][$mat_name]['part'] > 0) $non_zero2++;
-      if ($ag3['mats'][$mat_name]['part'] > 0) $non_zero3++;
-      if ($ag4['mats'][$mat_name]['part'] > 0) $non_zero4++;
-      if ($ag5['mats'][$mat_name]['part'] > 0) $non_zero5++;
-      // if ($ag_tikan['mats'][$mat_name]['part'] > 0) $non_zero_tikan++;
-      // if ($ag_tkedelai['mats'][$mat_name]['part'] > 0) $non_zero_tkedelai++;
-      if ($ag_mmat['mats'][$mat_name]['part'] > 0) $non_zero_mmat++;
-      if ($ag_mpop['mats'][$mat_name]['part'] > 0) $non_zero_mpop++;
-    }
-
-    $ag1['non_zero'] = $non_zero1;
-    $ag2['non_zero'] = $non_zero2;
-    $ag3['non_zero'] = $non_zero3;
-    $ag4['non_zero'] = $non_zero4;
-    $ag5['non_zero'] = $non_zero5;
-    // $ag_tikan['non_zero'] = $non_zero_tikan;
-    // $ag_tkedelai['non_zero'] = $non_zero_tkedelai;
-    $ag_mmat['non_zero'] = $non_zero_mmat;
-    $ag_mpop['non_zero'] = $non_zero_mpop;
-
-    $ag1['ops'] = "mutation: $mut_type 1";
-    $ag2['ops'] = "mutation: $mut_type 2";
-    $ag3['ops'] = "mutation: $mut_type 3";
-    $ag4['ops'] = "mutation: $mut_type 4";
-    $ag5['ops'] = "mutation: $mut_type 5";
-    // $ag_tikan['ops'] = "mutation: $mut_type tikan";
-    // $ag_tkedelai['ops'] = "mutation: $mut_type tkedelai";
-    $ag_mmat['ops'] = "mutation: $mut_type merge mat";
-    $ag_mpop['ops'] = "mutation: $mut_type by pop";
-    // print_rdie($ag1);
-    // print_rdie($ag2);
-
-    // merge
-    if ($non_zero1 > 0) $the_pop[] = $ag1;
-    if ($non_zero2 > 0) $the_pop[] = $ag2;
-    if ($non_zero3 > 0) $the_pop[] = $ag3;
-    if ($non_zero4 > 0) $the_pop[] = $ag4;
-    if ($non_zero5 > 0) $the_pop[] = $ag5;
-    // if ($non_zero_tikan > 0) $the_pop[] = $ag_tikan;
-    // if ($non_zero_tkedelai > 0) $the_pop[] = $ag_tkedelai;
-    if ($non_zero_mmat > 0) $the_pop[] = $ag_mmat;
-    if ($non_zero_mpop > 0) $the_pop[] = $ag_mpop;
+    if (ga_update_agent_non_zero_ops($ag_mmat, "mutate: merge mat $mut_kind")) $the_pop[] = $ag_mmat;
   }
+
+  // // mutate by pop
+  // $ag_mpop = $apop[0]; // mutate by pop
+  // ga_mutate_by_pop($apop, $ag_mpop);
+  // if (ga_update_agent_non_zero_ops($ag_mpop, "mutate: by pop $mut_kind")) $the_pop[] = $ag_mpop;
+
+  // mutate by pop, ampm: min, max, mid, range, sum
+  $ampm_pop = ga_mutate_by_pop_ampm($apop, $mut_kind);
+  $the_pop = array_merge($the_pop, $ampm_pop);
 
   return $the_pop;
 }
@@ -1685,8 +1653,13 @@ function ga_main_loop(
     $mu_pop3 = ga_mutation($cheap_agents, 'cheaps');
     // print_rdie($mu_pop2);
 
+    $cr_pop2 = array();
+    $cr_pop3 = array();
+    // if (count($mu_pop1) >= 3) $cr_pop2 = ga_crossover($mu_pop1);
+    // if (count($mu_pop3) >= 3) $cr_pop3 = ga_crossover($mu_pop3);
+
     // merge all ops
-    $res_pop = array_merge($cr_pop, $mu_pop1, $mu_pop2, $mu_pop3);
+    $res_pop = array_merge($cr_pop, $mu_pop1, $mu_pop2, $mu_pop3, $cr_pop2, $cr_pop3);
     ga_compute_population($res_pop);
 
     // merge main pop, delete bad agents

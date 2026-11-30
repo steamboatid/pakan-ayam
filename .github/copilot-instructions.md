@@ -16,3 +16,5 @@ baca dan pahami graph tsb.
 gak boleh minta maaf.
 makanya jangan buat kesalahan.
 jangan mengulang kesalahan yang sama.
+
+jangan pakai latex

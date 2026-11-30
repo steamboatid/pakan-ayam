@@ -115,9 +115,9 @@ if ($ayam_target == 'starter') {
   // mod_material_max_min_perc('dedak', 20);
   // mod_material_max_min_perc('kebi', 20);
 
-  mod_material_max_min_perc('tgaplek', 30);
-  mod_material_max_min_perc('gamblong', 30);
-  mod_material_max_min_perc('tkedelai', 20);
+  mod_material_max_min_perc('tgaplek', 50);
+  mod_material_max_min_perc('gamblong', 50);
+  mod_material_max_min_perc('tkedelai', 30);
 
   // not used materials
   unset($master_matr_arr['crum591']);
@@ -152,9 +152,9 @@ if ($ayam_target == 'starter') {
   // mod_material_max_min_perc('gamblong', 99);
   // mod_material_max_min_perc('tgaplek', 99);
 
-  mod_material_max_min_perc('tgaplek', 30);
-  mod_material_max_min_perc('gamblong', 30);
-  mod_material_max_min_perc('tkedelai', 20);
+  mod_material_max_min_perc('tgaplek', 50);
+  mod_material_max_min_perc('gamblong', 50);
+  mod_material_max_min_perc('tkedelai', 30);
 
   // not used materials
   unset($master_matr_arr['crum591']);
