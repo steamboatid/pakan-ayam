@@ -204,48 +204,9 @@ function ga_compute_agent_fitness(array &$aagent)
       }
     }
   }
-
-
-
-
-
-  // /*
-  // forcing good materials, for karbo
-  if (
-    is_mat_used_by_agent($aagent, 'karak') ||
-    is_mat_used_by_agent($aagent, 'tcgf') ||
-    is_mat_used_by_agent($aagent, 'bekatul') ||
-    is_mat_used_by_agent($aagent, 'jagung') ||
-    is_mat_used_by_agent($aagent, 'tgaplek')
-  ) {
-    $fit_mul *= 0.9;
-  }
-  // if (
-  //   is_mat_used_by_agent($aagent, 'bekatul') &&
-  //   is_mat_used_by_agent($aagent, 'jagung') &&
-  //   is_mat_used_by_agent($aagent, 'tgaplek')
-  // ) {
-  //   $fit_mul *= 0.5;
-  // }
-
-  // forcing good materials, for protein
-  if (
-    is_mat_used_by_agent($aagent, 'tikan60') ||
-    is_mat_used_by_agent($aagent, 'tikan50') ||
-    is_mat_used_by_agent($aagent, 'tikan27') ||
-    is_mat_used_by_agent($aagent, 'tkedelai')
-  ) {
-    $fit_mul *= 0.7;
-  }
-  // if (
-  //   is_mat_used_by_agent($aagent, 'tikan27') &&
-  //   is_mat_used_by_agent($aagent, 'tkedelai')
-  // ) {
-  //   $fit_mul *= 0.1;
-  // }
-  //*/
-
   //print_rdie($aagent);
+
+
 
 
 
@@ -301,6 +262,54 @@ function ga_compute_agent_fitness(array &$aagent)
     $fit_mul *= 900;
     $str_mul[] = 'price-min';
   }
+
+
+
+
+
+
+
+
+  // /*
+  if (empty($str_mul) && empty($str_err)) {
+    // forcing good materials, for karbo
+    if (
+      is_mat_used_by_agent($aagent, 'karak') ||
+      is_mat_used_by_agent($aagent, 'tcgf') ||
+      is_mat_used_by_agent($aagent, 'bekatul') ||
+      is_mat_used_by_agent($aagent, 'jagung') ||
+      is_mat_used_by_agent($aagent, 'tgaplek')
+    ) {
+      $fit_mul *= 0.9;
+    }
+    // if (
+    //   is_mat_used_by_agent($aagent, 'bekatul') &&
+    //   is_mat_used_by_agent($aagent, 'jagung') &&
+    //   is_mat_used_by_agent($aagent, 'tgaplek')
+    // ) {
+    //   $fit_mul *= 0.5;
+    // }
+
+    // forcing good materials, for protein
+    if (
+      is_mat_used_by_agent($aagent, 'tikan60') ||
+      is_mat_used_by_agent($aagent, 'tikan50') ||
+      is_mat_used_by_agent($aagent, 'tikan27') ||
+      is_mat_used_by_agent($aagent, 'tkedelai')
+    ) {
+      $fit_mul *= 0.7;
+    }
+    // if (
+    //   is_mat_used_by_agent($aagent, 'tikan27') &&
+    //   is_mat_used_by_agent($aagent, 'tkedelai')
+    // ) {
+    //   $fit_mul *= 0.1;
+    // }
+  }
+  //*/
+
+
+
 
 
   $karbo_protein = 1.0;
@@ -1156,35 +1165,63 @@ function ga_mutate_by_pop_ampm(array $apop, string $mut_kind): array
 
   $matr_arr_idx = array_keys($master_matr_arr);
 
-  $ag_min = $apop[0];
-  $ag_max = $apop[0];
-  $ag_mid = $apop[0];
-  $ag_rnd = $apop[0];
+  $ag_low = $apop[0]; // lower range
+  $ag_upp = $apop[0]; // upper range
+  $ag_mid = $apop[0]; // middle range
+  $ag_rag = $apop[0]; // full range
   $ag_sum = $apop[0];
 
+  $alpha = 0.05; // 5%
+
   foreach ($matr_arr_idx as $amat_name) {
+    // we can use parts for sum, but not for others.
+    // we use percent as part then normalize later
     $ag_parts = array();
+    $ag_percs = array();
     for ($i = 0; $i < $num; $i++) {
       $ag = $apop[$i];
       $ag_parts[] = $ag['mats'][$amat_name]['part'];
+      $ag_percs[] = $ag['mats'][$amat_name]['part_percent'];
+      // print_rdie($ag['mats'][$amat_name]);
     }
 
     $asum = array_sum($ag_parts);
-    $amin = min($ag_parts);
-    $amax = max($ag_parts);
     $ag_sum['mats'][$amat_name]['part'] = $asum;
-    $ag_min['mats'][$amat_name]['part'] = $amin;
-    $ag_max['mats'][$amat_name]['part'] = $amax;
-    $ag_mid['mats'][$amat_name]['part'] = ($amax + $amin) / 2;
-    $ag_rnd['mats'][$amat_name]['part'] = random_float($amin, $amax);
+
+
+    $amin = min($ag_percs);
+    $amax = max($ag_percs);
+    $adel = abs($amax - $amin);
+    $ddel = $alpha * $adel;
+    $amid = ($amax + $amin) / 2;
+
+    // full range
+    $btop = max(0.1, $amin - $ddel);
+    $bbot = $amax + $ddel;
+    $ag_rag['mats'][$amat_name]['part'] = random_float($btop, $bbot);
+
+    // mid
+    $mmin = max(0.1, $amid - $ddel);
+    $mmax = max(0.1, $amid + $ddel);
+    $ag_mid['mats'][$amat_name]['part'] = random_float($mmin, $mmax);
+
+    // low
+    $lmin = max(0.1, $amin - $ddel);
+    $lmax = max(0.1, $amin + $ddel);
+    $ag_low['mats'][$amat_name]['part'] = random_float($lmin, $lmax);
+
+    // upp
+    $umin = max(0.1, $amax - $ddel);
+    $umax = max(0.1, $amax + $ddel);
+    $ag_upp['mats'][$amat_name]['part'] = random_float($umin, $umax);
   }
 
   $rets = array();
   if (ga_update_agent_non_zero_ops($ag_sum, "mutate: ampm sum $mut_kind")) $rets[] = $ag_sum;
-  if (ga_update_agent_non_zero_ops($ag_min, "mutate: ampm min $mut_kind")) $rets[] = $ag_min;
-  if (ga_update_agent_non_zero_ops($ag_max, "mutate: ampm max $mut_kind")) $rets[] = $ag_max;
-  if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm mid $mut_kind")) $rets[] = $ag_mid;
-  if (ga_update_agent_non_zero_ops($ag_rnd, "mutate: ampm random $mut_kind")) $rets[] = $ag_rnd;
+  if (ga_update_agent_non_zero_ops($ag_low, "mutate: ampm lower $mut_kind")) $rets[] = $ag_low;
+  if (ga_update_agent_non_zero_ops($ag_upp, "mutate: ampm upper $mut_kind")) $rets[] = $ag_upp;
+  if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm middle $mut_kind")) $rets[] = $ag_mid;
+  if (ga_update_agent_non_zero_ops($ag_rag, "mutate: ampm full range $mut_kind")) $rets[] = $ag_rag;
 
   return $rets;
 }
@@ -1224,20 +1261,20 @@ function ga_mutation(array $apop, string $mut_kind): array
 
   for ($i = 0; $i < $num; $i++) {
     $aga = $apop[$i];
-    $ag1 = $aga; // add/reduce random, +/- 5%
-    $ag2 = $aga; // multiply by 0.01, 0.999
-    $ag3 = $aga; // multiply by 1.01-2.1
-    $ag4 = $aga; // unzero
-    $ag5 = $aga; // zero one material
+    // $ag1 = $aga; // add/reduce random, +/- 5%
+    // $ag2 = $aga; // multiply by 0.01, 0.999
+    // $ag3 = $aga; // multiply by 1.01-2.1
+    // $ag4 = $aga; // unzero
+    // $ag5 = $aga; // zero one material
     $ag_mmat = $aga; // merge materials
 
+    /*
     $done1 = 0;
     $done2 = 0;
     $done3 = 0;
     $done4 = 0;
     $done5 = 0;
 
-    /*
     array_shuffle($matr_arr_idx);
     foreach ($matr_arr_idx as $mat_name) {
 
