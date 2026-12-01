@@ -16,6 +16,54 @@ declare(strict_types=1);
 //   return !$is_bad;
 // }
 
+function ga_check_amust_percent(array $aagent, float &$fit_mul, array &$str_mul)
+{
+  $amust_perc = 0.0;
+  if (is_target_age_starter()) {
+    // from _libs.php:
+    // return $mat_name == 'crum591' || $mat_name == 'pur551';
+
+    if (isset($aagent['mats']['crum591'])) // ayam
+      $amust_perc = (float) ($aagent['mats']['crum591']['part_percent'] ?? 0.0);
+
+    elseif (isset($aagent['mats']['pur551'])) // babi
+      $amust_perc = (float) ($aagent['mats']['pur551']['part_percent'] ?? 0.0);
+  }
+  //--
+  elseif (is_target_age_grower_finisher()) {
+    // from _libs.php:
+    //  return $mat_name == 'crum592' || $mat_name == 'cp112' || $mat_name == 'kons152';
+
+    if (isset($aagent['mats']['crum592'])) // ayam
+      $amust_perc = (float) ($aagent['mats']['crum592']['part_percent'] ?? 0.0);
+
+    elseif (isset($aagent['mats']['cp112'])) // ayam
+      $amust_perc = (float) ($aagent['mats']['cp112']['part_percent'] ?? 0.0);
+
+    elseif (isset($aagent['mats']['kons152'])) // babi
+      $amust_perc = (float) ($aagent['mats']['kons152']['part_percent'] ?? 0.0);
+  }
+  //--
+  elseif (is_target_age_sow()) {
+    // from _libs.php:
+    // return $mat_name == 'kons157';
+
+    if (isset($aagent['mats']['kons157'])) // babi
+      $amust_perc = (float) ($aagent['mats']['kons157']['part_percent'] ?? 0.0);
+  }
+
+  // print_rdie($amust_perc);
+  if (is_target_age_starter() && $amust_perc > 50) {
+    $fit_mul *= 3;
+    $str_mul[] = 'amust-perc-many';
+  }
+  //--
+  elseif ($amust_perc > 20) {
+    $fit_mul *= 3;
+    $str_mul[] = 'amust-perc-many';
+  }
+}
+
 function ga_compute_agent_fitness(array &$aagent)
 {
   global $protein_min, $protein_max, $karbo_min, $karbo_max, $price_max, $kkalkg_min;
@@ -39,7 +87,7 @@ function ga_compute_agent_fitness(array &$aagent)
   // bad agents
   $nz_lo = 2;
   $nz_hi = 7;
-  if (!is_ayam_starter() && $aagent['non_zero'] <= $nz_lo) {
+  if (!is_target_age_starter() && $aagent['non_zero'] <= $nz_lo) {
     $fit_mul *= 200;
     $str_mul[] = "nonzero <= $nz_lo";
     $str_err[] = "non zero <= $nz_lo ";
@@ -155,6 +203,7 @@ function ga_compute_agent_fitness(array &$aagent)
 
 
 
+  // check amust part percent allowance
   $matr_names = array_keys($master_matr_arr);
   foreach ($matr_names as $amat_name) {
     $apart = 0;
@@ -178,29 +227,27 @@ function ga_compute_agent_fitness(array &$aagent)
         // $fit_mul *= 20;
         $fit_mul *= get_fitmul_penalty_maxmin(20, $aperc, $amin_perc);
         $str_mul[] = 'too-small-' . $amat_name;
-        //
-      } elseif ($aperc > $amax_perc && !is_zero($amax_perc)) {
+      }
+      //--
+      elseif ($aperc > $amax_perc && !is_zero($amax_perc)) {
         // $fit_mul *= 30;
         $fit_mul *= get_fitmul_penalty_maxmin(30, $aperc, $amax_perc);
         $str_mul[] = 'too-big-' . $amat_name;
-        //
-
       }
-      //
-
-    } else {
+    }
+    //--
+    else {
       if ($aperc < $amin_perc && !is_zero($amin_perc)) {
         // $fit_mul *= 40;
         $fit_mul *= get_fitmul_penalty_maxmin(40, $aperc, $amin_perc);
         $str_mul[] = 'amust-too-small-' . $amat_name;
         // if ($amat_name == 'kons152') print_rdie($aagent);
-        //
-
-      } elseif ($aperc > $amax_perc && !is_zero($amax_perc)) {
+      }
+      //--
+      elseif ($aperc > $amax_perc && !is_zero($amax_perc)) {
         // $fit_mul *= 50;
         $fit_mul *= get_fitmul_penalty_maxmin(50, $aperc, $amax_perc);
         $str_mul[] = 'amust-too-big-' . $amat_name;
-        //
       }
     }
   }
@@ -210,57 +257,31 @@ function ga_compute_agent_fitness(array &$aagent)
 
 
 
-  // check amust part
-  $exist_pakan_starter = is_agent_mat_part_exists($aagent, 'crum591');
-  $exist_pakan_finisher = is_agent_mat_part_exists($aagent, 'crum592') || is_agent_mat_part_exists($aagent, 'cp112');
-  if (is_ayam_starter() && $exist_pakan_finisher) {
+  // check amust part existance, compared with target age
+  $exist_babi_growfin = is_agent_mat_part_exists($aagent, 'kons152');
+  $exist_babi_sow = is_agent_mat_part_exists($aagent, 'kons157');
+  $exist_babi_starter = is_agent_mat_part_exists($aagent, 'pur551');
+  $exist_ayam_starter = is_agent_mat_part_exists($aagent, 'crum591');
+  $exist_ayam_growfin = is_agent_mat_part_exists($aagent, 'crum592') || is_agent_mat_part_exists($aagent, 'cp112');
+
+  $b1 = is_target_age_starter() && ($exist_babi_growfin || $exist_babi_sow || $exist_ayam_growfin);
+  $b2 = is_target_age_grower_finisher() && ($exist_babi_starter || $exist_babi_sow || $exist_ayam_starter);
+  $b3 = is_target_age_sow() && ($exist_babi_growfin || $exist_babi_starter || $exist_ayam_growfin || $exist_ayam_starter);
+  if ($b1 || $b2 || $b3) {
     $fit_mul *= 80;
     $str_mul[] = 'amust-wrong';
-    //
-
-  } elseif (is_ayam_grower_finisher() && $exist_pakan_starter) {
-    $fit_mul *= 80;
-    $str_mul[] = 'amust-wrong';
-    //
+    $str_err[] = 'amust-wrong';
   }
 
+  // ga_check_amust_percent($aagent, $fit_mul, $str_mul);
 
-  $amust_part = 0.0;
-  if (is_ayam_starter())
-    $amust_part = (float) ($aagent['mats']['crum591']['part'] ?? 0.0);
-
-  elseif (is_ayam_grower_finisher()) {
-    if (isset($aagent['mats']['crum592']))
-      $amust_part = (float) ($aagent['mats']['crum592']['part'] ?? 0.0);
-    elseif (isset($aagent['mats']['cp112']))
-      $amust_part = (float) ($aagent['mats']['cp112']['part'] ?? 0.0);
-  }
-
-  $amust_perc = 0.0;
-  if (is_ayam_starter())
-    $amust_perc = (float) ($aagent['mats']['crum591']['part_percent'] ?? 0.0);
-
-  elseif (is_ayam_grower_finisher()) {
-    if (isset($aagent['mats']['crum592']))
-      $amust_perc = (float) ($aagent['mats']['crum592']['part_percent'] ?? 0.0);
-    elseif (isset($aagent['mats']['cp112']))
-      $amust_perc = (float) ($aagent['mats']['cp112']['part_percent'] ?? 0.0);
-  }
-
-  // print_rdie($amust_perc);
-  if (is_ayam_starter() && $amust_perc > 50) {
-    $fit_mul *= 3;
-    $str_mul[] = 'amust-perc-many';
-  } elseif ($amust_perc > 20) {
-    $fit_mul *= 3;
-    $str_mul[] = 'amust-perc-many';
-  }
 
 
   // make sure always bigger 1000 for division rounding at fitness below
   if ($aagent['price_per_kg'] < 1000) {
     $fit_mul *= 900;
     $str_mul[] = 'price-min';
+    $str_err[] = 'price-min';
   }
 
 
@@ -313,14 +334,14 @@ function ga_compute_agent_fitness(array &$aagent)
 
 
   $karbo_protein = 1.0;
-  if (is_ayam_starter())
+  if (is_target_age_starter())
     $karbo_protein = (round($aagent['protein'], 0) * 5) + (round($aagent['karbo'], 0) * 1);
-  // elseif (is_ayam_grower())
-  //   $karbo_protein = round($aagent['protein'], 0) + (round($aagent['karbo'], 0) * 2);
-  elseif (is_ayam_finisher())
-    $karbo_protein = (round($aagent['protein'], 0) * 1) + (round($aagent['karbo'], 0) * 5);
-  // elseif (is_ayam_sow())
-  //   $karbo_protein = (round($aagent['protein'], 0) * 2) + (round($aagent['karbo'], 0) * 1);
+  elseif (is_target_age_grower())
+    $karbo_protein = (round($aagent['protein'], 0) * 1) + (round($aagent['karbo'], 0) * 2);
+  elseif (is_target_age_finisher())
+    $karbo_protein = (round($aagent['protein'], 0) * 1) + (round($aagent['karbo'], 0) * 10);
+  elseif (is_target_age_sow())
+    $karbo_protein = (round($aagent['protein'], 0) * 5) + (round($aagent['karbo'], 0) * 1);
 
   $karbo_protein = round($karbo_protein, 0);
 
@@ -466,7 +487,7 @@ function ga_compute_agent_nutrition_percent(array &$aagent)
 
 function ga_init_agent(array $aref = array(), float $min_part = 1.0): array
 {
-  global $master_matr_arr, $def_mix_cap, $ayam_target;
+  global $master_matr_arr, $def_mix_cap, $target_age;
 
   $aref_ops = isset($aref['ops']) ? $aref['ops'] : 'init';
 
@@ -514,21 +535,32 @@ function ga_init_agent(array $aref = array(), float $min_part = 1.0): array
     $apart = 0;
     $aagent_mats[$amat_name] = array();
 
-    if (is_ayam_starter()) {
-      if (is_mat_for_starter($amat_name)) $apart = 1;
-      elseif (stristr($amat_name, 'crum') || stristr($amat_name, 'cp')) $apart = 0;
+    if (is_target_age_starter()) {
+      // elseif (stristr($amat_name, 'crum') || stristr($amat_name, 'cp')) $apart = 0;
+      // elseif (stristr($amat_name, 'kons')) $apart = 0;
+      if (is_mat_for_starter($amat_name)) $apart = random_float(1, 3);
+      elseif (str_contain_arr($amat_name, array('crum', 'cp', 'kons'))) $apart = 0;
       else $apart = random_float($min_part, $max_part);
-      //
-
-    } else { // finisher, grower
-      if (is_mat_for_grower_finisher($amat_name)) $apart = 1;
-      elseif (stristr($amat_name, 'crum')) $apart = 0;
+    }
+    //--
+    elseif (is_target_age_sow()) {
+      // elseif (stristr($amat_name, 'kons') || stristr($amat_name, 'pur')) $apart = 0;
+      if (is_mat_for_sow($amat_name)) $apart = random_float(1, 3);
+      elseif (str_contain_arr($amat_name, array('crum', 'cp', 'kons', 'pur'))) $apart = 0;
+      else $apart = random_float($min_part, 3);
+    }
+    //--
+    else { // finisher, grower
+      // elseif (stristr($amat_name, 'crum')) $apart = 0;
+      // elseif (stristr($amat_name, 'kons') || stristr($amat_name, 'pur')) $apart = 0;
+      if (is_mat_for_grower_finisher($amat_name)) $apart = random_float(1, 3);
+      elseif (str_contain_arr($amat_name, array('crum', 'cp', 'kons', 'pur'))) $apart = 0;
       else $apart = random_float($min_part, $max_part);
       //
 
     }
 
-    $is_amust = str_contain_arr($amat_name, array('pur', 'kons', 'cp', 'crum'));
+    $is_amust = str_contain_arr($amat_name, array('crum', 'cp', 'kons', 'pur'));
     if (
       !$is_amust &&
       $non_zero < 3 &&
@@ -977,10 +1009,11 @@ function ga_doing_crossover(array $aga, array $agb): array
     // $ag7['mats'][$mat_name]['part'] = random_integer(1, 10) <= 5 ? round($vala, 1) : round($valb, 1);
 
 
-    // forcing crum always exists
-    $b1 = is_mat_for_grower_finisher($mat_name) && is_ayam_grower_finisher();
-    $b2 = is_mat_for_starter($mat_name) && is_ayam_starter();
-    if ($b1 || $b2) {
+    // forcing crum, pur, kons always exists
+    $b1 = is_mat_for_grower_finisher($mat_name) && is_target_age_grower_finisher();
+    $b2 = is_mat_for_starter($mat_name) && is_target_age_starter();
+    $b3 = is_mat_for_sow($mat_name) && is_target_age_sow();
+    if ($b1 || $b2 || $b3) {
       $ag1['mats'][$mat_name]['part'] = max($ag1['mats'][$mat_name]['part'], $amust_min);
       $ag2['mats'][$mat_name]['part'] = max($ag2['mats'][$mat_name]['part'], $amust_min);
       $ag3['mats'][$mat_name]['part'] = max($ag3['mats'][$mat_name]['part'], $amust_min);
@@ -1327,10 +1360,11 @@ function ga_mutation(array $apop, string $mut_kind): array
       // if (is_zero($aga['mats'][$mat_name]['part'])) $ag3['mats'][$mat_name]['part'] = random_integer(0, 2);
       // else $ag3['mats'][$mat_name]['part'] = 0;
 
-      // forcing crum always exists
-      $b1 = is_mat_for_grower_finisher($mat_name) && is_ayam_grower_finisher();
-      $b2 = is_mat_for_starter($mat_name) && is_ayam_starter();
-      if ($b1 || $b2) {
+      // forcing crum, pur, kons always exists
+      $b1 = is_mat_for_grower_finisher($mat_name) && is_target_age_finisher();
+      $b2 = is_mat_for_starter($mat_name) && is_target_age_starter();
+      $b3 = is_mat_for_sow($mat_name) && is_target_age_starter();
+      if ($b1 || $b2 || $b3) {
         $ag1['mats'][$mat_name]['part'] = max($ag1['mats'][$mat_name]['part'], $amust_min);
         $ag2['mats'][$mat_name]['part'] = max($ag2['mats'][$mat_name]['part'], $amust_min);
         $ag3['mats'][$mat_name]['part'] = max($ag3['mats'][$mat_name]['part'], $amust_min);
@@ -1561,7 +1595,9 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
     ) {
       $main_pop[] = $aagent;
       $good_num++;
-    } else {
+    }
+    //--
+    else {
       unset($aagent);
       unset($res_pop[$idx]);
     }
@@ -1585,7 +1621,7 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
 
 function ga_print_agent(array $aagent, string $pre = '')
 {
-  global $ayam_target;
+  global $target_fam, $target_age;
 
   $the_mats = array();
   foreach ($aagent['mats'] as $mat_name => $aparts) {
@@ -1635,7 +1671,7 @@ function ga_print_agent(array $aagent, string $pre = '')
     // $ops_str,
     $the_mats
   );
-  $final = "\n\n--- AYAM TARGET: $ayam_target $final";
+  $final = "\n\n--- TARGET: $target_fam $target_age $final";
 
   echo $final;
 }
@@ -1763,7 +1799,9 @@ function ga_main_loop(
       $unchanged_loop = 0;
       $pre_best_fit = $best_fitness;
       $doing_stop = false;
-    } else {
+    }
+    //--
+    else {
       $unchanged_loop++;
       // if ($unchanged_loop > 1000) break;
       if ($unchanged_loop > 1000) $doing_stop = true;
@@ -1774,6 +1812,7 @@ function ga_main_loop(
     $bp_min_price = (float) $best_params['min_price'];
     $bp_low_price = $bp_min_price + 1000;
 
+    $bp_good_agents = $best_params['good_agents'];
     $bp_good_count = $best_params['good_count'];
     $bp_min_price_agent = $best_params['min_price_agent'];
 
@@ -1794,6 +1833,7 @@ function ga_main_loop(
       echo "\t\t bp=$bp_min_price, good=$bp_good_count, cc=$ccount \n";
     }
     // if ($bp_good_count > 0) print_rdie(array($bp_good_count, $bp_low_price, $price_max));
+
 
     /*
     $bp_max_protein = (float) $best_params['max_protein'];

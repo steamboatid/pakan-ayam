@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 
 $ori_master_matr_arr = array(
-	'cp112' => array(
+	'cp112' => array( // grower, finisher, pakan jadi
 		14000, // harga
 		38,    // protein
 		33.5,  // karbo
@@ -16,7 +16,7 @@ $ori_master_matr_arr = array(
 		1,     // min percent (1-100), must > 0
 		2900,  // kilo kalori per kg
 	),
-	'crum592' => array(
+	'crum592' => array( // grower, finisher
 		14000, // harga
 		16,    // protein
 		0,     // karbo
@@ -28,7 +28,7 @@ $ori_master_matr_arr = array(
 		1,     // min percent (1-100), must > 0
 		3300,  // kilo kalori per kg
 	),
-	'crum591' => array(
+	'crum591' => array( // starter
 		14000, // harga
 		22,    // protein
 		0,     // karbo

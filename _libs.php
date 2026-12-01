@@ -85,37 +85,37 @@ function random_integer(int $min, int $max): int
   return max($amin, min($amax, $value));
 }
 
-function is_ayam_starter(): bool
+function is_target_age_starter(): bool
 {
-  global $ayam_target;
-  return $ayam_target == 'starter';
+  global $target_age;
+  return $target_age == 'starter';
 }
 
-// function is_ayam_grower(): bool
-// {
-//   global $ayam_target;
-//   return $ayam_target == 'grower';
-// }
-
-function is_ayam_finisher(): bool
+function is_target_age_grower(): bool
 {
-  global $ayam_target;
-  return $ayam_target == 'finisher';
+  global $target_age;
+  return $target_age == 'grower';
 }
 
-function is_ayam_grower_finisher(): bool
+function is_target_age_finisher(): bool
 {
-  global $ayam_target;
-  return $ayam_target == 'finisher' || $ayam_target == 'grower';
+  global $target_age;
+  return $target_age == 'finisher';
 }
 
-// function is_ayam_sow(): bool
-// {
-//   global $ayam_target;
-//   return $ayam_target == 'sow' || $ayam_target == 'bunting' || $ayam_target == 'nyusui';
-// }
+function is_target_age_grower_finisher(): bool
+{
+  global $target_age;
+  return $target_age == 'finisher' || $target_age == 'grower';
+}
 
-// crum591, crum592
+function is_target_age_sow(): bool
+{
+  global $target_age;
+  return $target_age == 'sow' || $target_age == 'bunting' || $target_age == 'nyusui';
+}
+
+// crum591, crum592, cp112, kons152, kons157, pur551
 function is_agent_mat_part_exists(array $aagent, string $amat_name = 'crum591'): bool
 {
   if (!isset($aagent['mats'])) return false;
@@ -158,7 +158,7 @@ function is_mat_for_starter(string $mat_name)
 function is_mat_for_grower_finisher(string $mat_name)
 {
   $mat_name = strtolower($mat_name);
-  return $mat_name == 'crum592' || $mat_name == 'kons152';
+  return $mat_name == 'crum592' || $mat_name == 'cp112' || $mat_name == 'kons152';
 }
 
 function is_mat_for_sow(string $mat_name)
