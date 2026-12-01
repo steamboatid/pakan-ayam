@@ -1363,7 +1363,7 @@ function ga_mutation(array $apop, string $mut_kind): array
       // forcing crum, pur, kons always exists
       $b1 = is_mat_for_grower_finisher($mat_name) && is_target_age_finisher();
       $b2 = is_mat_for_starter($mat_name) && is_target_age_starter();
-      $b3 = is_mat_for_sow($mat_name) && is_target_age_starter();
+      $b3 = is_mat_for_sow($mat_name) && is_target_age_sow();
       if ($b1 || $b2 || $b3) {
         $ag1['mats'][$mat_name]['part'] = max($ag1['mats'][$mat_name]['part'], $amust_min);
         $ag2['mats'][$mat_name]['part'] = max($ag2['mats'][$mat_name]['part'], $amust_min);

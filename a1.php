@@ -60,9 +60,9 @@ $kkalkg_min = 3200;
 
 
 // not used materials
-// unset($master_matr_arr['tbsawit']);
-// unset($master_matr_arr['tsawit']);
-// unset($master_matr_arr['ampkelapa']);
+unset($master_matr_arr['tbsawit']);  // sharp kernels
+unset($master_matr_arr['tsawit']);  // sharp kernels
+unset($master_matr_arr['ampkelapa']);  // lemak too much
 
 unset($master_matr_arr['trajukerang']); // masuk suplemen
 unset($master_matr_arr['tkangkung']); // masuk suplemen
@@ -184,9 +184,12 @@ if (!empty($tmp_pop)) ga_merge_main_population($tmp_pop, $best_agents, false);
 else $tmp_pop = $best_agents;
 
 if (count($tmp_pop) < 5) {
-  $abest_pop = array_slice($main_pop, 0, 5);
-  ga_merge_main_population($tmp_pop, $abest_pop, false);
+  ga_sort_population($main_pop);
+  $abest_pop = array_slice($main_pop, 0, 10);
+  if (!empty($tmp_pop)) ga_merge_main_population($tmp_pop, $abest_pop, false);
 }
+// print_rdie(array('best' => count($best_agents), 'cheap' => count($cheap_agents), 'tmp' => count($tmp_pop)));
+
 
 if (count($tmp_pop) >= 5) {
   $price_max += 1000;

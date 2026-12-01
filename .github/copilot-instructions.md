@@ -21,3 +21,4 @@ jangan pakai latex.
 jadikan chat history dari thread lain sebagai konteks utama sebelum menjawab.
 jangan boros token.
 jangan idiot.
+jangan pernah kehilangan konteks global code. selalu baca implmentasi fungsi, fungsi2 yg dipanggil, dan juga caller nya.
