@@ -22,3 +22,5 @@ jadikan chat history dari thread lain sebagai konteks utama sebelum menjawab.
 jangan boros token.
 jangan idiot.
 jangan pernah kehilangan konteks global code. selalu baca implmentasi fungsi, fungsi2 yg dipanggil, dan juga caller nya.
+
+jangan pernah running apapun tanpa konfirmasi user. selalu minta konfirmasi user sebelum running apapun.

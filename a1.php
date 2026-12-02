@@ -56,13 +56,15 @@ $karbo_min = 0;
 $karbo_max = 0;
 $lemak_max = 9; // 7-8
 $serat_max = 7; // 5-6
-$kkalkg_min = 3200;
+$kkalkg_min = 3000;
+$kkalkg_max = 3500;
 
 
 // not used materials
 unset($master_matr_arr['tbsawit']);  // sharp kernels
 unset($master_matr_arr['tsawit']);  // sharp kernels
 unset($master_matr_arr['ampkelapa']);  // lemak too much
+unset($master_matr_arr['sbmsapuan']);  // kerikil kecil
 
 unset($master_matr_arr['trajukerang']); // masuk suplemen
 unset($master_matr_arr['tkangkung']); // masuk suplemen
@@ -77,18 +79,15 @@ unset($master_matr_arr['tkangkung']); // masuk suplemen
 // unset($master_matr_arr['tampkedelai']);
 // unset($master_matr_arr['tcgf']);
 // unset($master_matr_arr['troti']);
-
-// unset($master_matr_arr['sbmsapuan']);
 // unset($master_matr_arr['tbkopra']);
-
-//----- FOR BABI
-//----- FOR AYAM, PLEASE COMMENT BELOW
 // unset($master_matr_arr['gamblong']);
+// unset($master_matr_arr['tonggok']);
 
 
 //----- NEW LIMIT FOR AYAM BURAS PEDAGING
 mod_material_max_min_perc('tgaplek', 99);
 mod_material_max_min_perc('gamblong', 99);
+mod_material_max_min_perc('tonggok', 99);
 mod_material_max_min_perc('tkedelai', 50);
 mod_material_max_min_perc('tampkedelai', 15); // batasi ketat karena kadar garam tinggi, 15% max
 mod_material_max_min_perc('tbkopra', 25);
@@ -107,8 +106,6 @@ if ($target_age == 'starter') {
   $karbo_max = 100;
   $lemak_max = 8;
   $serat_max = 5;
-  // $price_max = 9000;
-  // $kkalkg_min = 2900;
 
   // mod material
   // mod_material_max_min_perc('sbmsapuan', 60);
@@ -162,7 +159,6 @@ if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1) pr
 
 $pop_num = 50; // maximum agents in population
 $max_gen = 100; // maximum generation loop
-// $max_gen_delta = (int) round($max_gen * .01);
 $max_gen_delta = 1;
 $lowest_price = PHP_INT_MAX;
 
@@ -171,9 +167,6 @@ $sel_pop = array();
 
 // generate random agents
 $main_pop = ga_init_pop($pop_num);
-
-// sort ascending, lowest fitness at front
-ga_sort_population($main_pop);
 
 
 ga_main_loop($max_gen, $max_gen_delta, $main_pop, true, true);
@@ -184,8 +177,11 @@ if (!empty($tmp_pop)) ga_merge_main_population($tmp_pop, $best_agents, false);
 else $tmp_pop = $best_agents;
 
 if (count($tmp_pop) < 5) {
-  ga_sort_population($main_pop);
-  $abest_pop = array_slice($main_pop, 0, 10);
+  // setup worst agent
+  $last_idx = array_key_last($main_pop);
+  $tmp_pop[] = $main_pop[$last_idx];
+
+  $abest_pop = array_slice($main_pop, 0, 5);
   if (!empty($tmp_pop)) ga_merge_main_population($tmp_pop, $abest_pop, false);
 }
 // print_rdie(array('best' => count($best_agents), 'cheap' => count($cheap_agents), 'tmp' => count($tmp_pop)));
@@ -194,7 +190,6 @@ if (count($tmp_pop) < 5) {
 if (count($tmp_pop) >= 5) {
   $price_max += 1000;
   $main_pop = $tmp_pop;
-  ga_sort_population($main_pop);
   ga_main_loop($max_gen * 2, $max_gen_delta, $main_pop, true, true);
 }
 

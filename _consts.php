@@ -13,3 +13,5 @@ define('SIMILAR_PERCENT_KARBO', 50); // similarity distance
 define('SIMILAR_PERCENT_PROTEIN', 20); // similarity distance
 define('SIMILAR_ABSOLUT', 5); // similarity distance
 define('SIMILAR_KARBO_PROTEIN', 10); // similarity distance
+
+define('MIN_DIST_MAT_PART', 0.5); // minimum distance between two agents in terms of material parts

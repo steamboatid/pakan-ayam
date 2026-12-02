@@ -265,6 +265,19 @@ $ori_master_matr_arr = array(
 		3200,  // kilo kalori per kg
 	),
 
+	'tonggok' => array( // onggok kering
+		6700,  // harga
+		2,     // protein
+		65,    // karbo
+		1,     // lemak
+		15,    // serat
+		0,     // lain-lain
+		0,     // amust
+		0,     // max percent (1-100)
+		0,     // min percent (1-100)
+		2600,  // kilo kalori per kg
+	),
+
 
 	// wates, kediri
 	'ampkelapa' => array(

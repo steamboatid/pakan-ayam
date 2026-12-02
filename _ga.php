@@ -66,7 +66,7 @@ function ga_check_amust_percent(array $aagent, float &$fit_mul, array &$str_mul)
 
 function ga_compute_agent_fitness(array &$aagent)
 {
-  global $protein_min, $protein_max, $karbo_min, $karbo_max, $price_max, $kkalkg_min;
+  global $protein_min, $protein_max, $karbo_min, $karbo_max, $price_max, $kkalkg_min, $kkalkg_max;
   global $lemak_max, $serat_max;
   global $master_matr_arr, $def_mix_cap;
   global $lowest_price;
@@ -99,7 +99,7 @@ function ga_compute_agent_fitness(array &$aagent)
     $str_err[] = "non zero > $nz_hi";
   }
 
-  // $aval = round($aagent['sum_part'], 1);
+  // $aval = $aagent['sum_part'];
   // if ($aagent['sum_part'] > TOO_MANY_PARTS) {
   //   $fit_mul *= 2;
   //   $str_mul[] = 'sumpart-many';
@@ -190,10 +190,17 @@ function ga_compute_agent_fitness(array &$aagent)
   }
 
   // if ($aagent['kkalkg'] < $kkalkg_min) {
-  //   $fit_mul *= 900;
-  //   $str_mul[] = 'kkalkg-min';
-  //   $str_err[] = 'kkalkg too low';
+  //   // $fit_mul *= 2;
+  //   $fit_mul *= get_fitmul_penalty_maxmin(1.1, $aagent['kkalkg'], $kkalkg_min);
+  //   // $str_mul[] = 'kkalkg-min';
+  //   // $str_err[] = 'kkalkg too low';
   // }
+  if ($aagent['kkalkg'] > $kkalkg_max) {
+    // $fit_mul *= 9;
+    $fit_mul *= get_fitmul_penalty_maxmin(2, $aagent['kkalkg'], $kkalkg_max);
+    // $str_mul[] = 'kkalkg-max';
+    // $str_err[] = 'kkalkg too high';
+  }
 
   // if ($aagent['price_per_kg'] > $price_max) {
   //   $fit_mul *= 80;
@@ -295,13 +302,15 @@ function ga_compute_agent_fitness(array &$aagent)
   if (empty($str_mul) && empty($str_err)) {
     // forcing good materials, for karbo
     if (
-      is_mat_used_by_agent($aagent, 'karak') ||
-      is_mat_used_by_agent($aagent, 'tcgf') ||
+      // is_mat_used_by_agent($aagent, 'karak') ||
+      // is_mat_used_by_agent($aagent, 'tcgf') ||
+      // is_mat_used_by_agent($aagent, 'kebi') ||
+      // is_mat_used_by_agent($aagent, 'dedak') ||
       is_mat_used_by_agent($aagent, 'bekatul') ||
       is_mat_used_by_agent($aagent, 'jagung') ||
       is_mat_used_by_agent($aagent, 'tgaplek')
     ) {
-      $fit_mul *= 0.9;
+      $fit_mul *= 0.2;
     }
     // if (
     //   is_mat_used_by_agent($aagent, 'bekatul') &&
@@ -313,12 +322,13 @@ function ga_compute_agent_fitness(array &$aagent)
 
     // forcing good materials, for protein
     if (
+      // is_mat_used_by_agent($aagent, 'tampkedelai') ||
       is_mat_used_by_agent($aagent, 'tikan60') ||
       is_mat_used_by_agent($aagent, 'tikan50') ||
       is_mat_used_by_agent($aagent, 'tikan27') ||
       is_mat_used_by_agent($aagent, 'tkedelai')
     ) {
-      $fit_mul *= 0.7;
+      $fit_mul *= 0.1;
     }
     // if (
     //   is_mat_used_by_agent($aagent, 'tikan27') &&
@@ -388,6 +398,60 @@ function ga_compute_agent_fitness(array &$aagent)
 
   // print_rdie($aagent);
 }
+
+
+function ga_local_search_by_agent(array &$main_pop, array $aagent): array
+{
+  global $master_matr_arr, $def_mix_cap;
+
+  $matr_arr_idx = array_keys($master_matr_arr);
+
+  $aloop = 0;
+  $fails = 0;
+  $loc_pop = array();
+  while ($aloop < 1000) {
+    $aloop++;
+
+    $res_pop = array();
+    foreach ($matr_arr_idx as $amat_name) {
+      $apart = $aagent['mats'][$amat_name]['part'] ?? 0;
+      if (is_zero($apart)) continue;
+
+      // decrease
+      $ag1 = $aagent;
+      $new_part = max(0.05, $apart - (0.05 * $aloop));
+      $ag1['mats'][$amat_name]['part'] = $new_part;
+      $res_pop[] = $ag1;
+
+      // increase
+      $ag2 = $aagent;
+      $new_part = max(0.05, $apart + (0.05 * $aloop));
+      $ag2['mats'][$amat_name]['part'] = $new_part;
+      $res_pop[] = $ag2;
+    }
+
+    ga_compute_population($res_pop);
+    $good_pop = ga_get_good_agents($main_pop, $res_pop);
+    $new_good = count($good_pop);
+
+    if ($new_good < 1) {
+      echo "-";
+      $fails++;
+      if ($fails > 50) break;
+    }
+    //--
+    else {
+      $fails = 0;
+      echo "+$new_good ";
+      $loc_pop = array_merge($loc_pop, $good_pop);
+      // if (count($loc_pop) > 10) break;
+    }
+  }
+
+
+  return $loc_pop;
+}
+
 
 function ga_compute_agent_nutrition_percent(array &$aagent)
 {
@@ -569,9 +633,6 @@ function ga_init_agent(array $aref = array(), float $min_part = 1.0): array
       $apart = random_float($min_part, $max_part);
     }
 
-    // rounding
-    $apart = round($apart, 1);
-
     // only allow 5 non-amust mats; exclude amust
     $apart = $is_amust ? 1 : ($non_zero <= 5 ? $apart : 0);
     // if ($amat_name == 'kons152' && is_zero($apart)) print_rdie(array($amat_name, $is_amust, $apart));
@@ -595,7 +656,7 @@ function ga_init_agent(array $aref = array(), float $min_part = 1.0): array
     // print_rdie($amat_name);
 
     if ($aagent_mats[$amat_name]['part'] < 1) {
-      $apart = round(random_float(1, 3), 1);
+      $apart = random_float(1, 3);
       $aagent_mats[$amat_name]['part'] += $apart; // part per material
       $sum_part += $apart;
       if ($apart > 0) $non_zero++;
@@ -615,7 +676,7 @@ function ga_init_agent(array $aref = array(), float $min_part = 1.0): array
     // print_rdie($amat_name);
 
     if ($aagent_mats[$amat_name]['part'] < 1) {
-      $apart = round(random_float(1, 3), 1);
+      $apart = random_float(1, 3);
       $aagent_mats[$amat_name]['part'] += $apart; // part per material
       $sum_part += $apart;
       if ($apart > 0) $non_zero++;
@@ -654,9 +715,10 @@ function ga_normalize_mat_parts(array &$aagent)
   // normalize
   $non_zero = 0;
   foreach ($matr_arr_idx as $amat_name) {
-    $aagent['mats'][$amat_name]['part'] = round($aagent['mats'][$amat_name]['part'] / $min_part, 1);
+    $aagent['mats'][$amat_name]['part'] = $aagent['mats'][$amat_name]['part'] / $min_part;
     if (!is_zero($aagent['mats'][$amat_name]['part'])) $non_zero++;
   }
+  // print_rdie($aagent['mats']);
 
   // reset
   $aagent['non_zero'] = $non_zero;
@@ -696,21 +758,18 @@ function ga_compute_agent_part_percent_price(array &$aagent)
   $tot_price = 0;
   foreach ($matr_arr_idx as $amat_name) {
     $apercent = $aagent_mats[$amat_name]['part'] / $sum_part * 100;
-    // $apercent = round($apercent, 1);
     if ($apercent > 0) {
       $min_percent = min($apercent, $min_percent);
       $max_percent = max($apercent, $max_percent);
     }
 
     $akgpart = $apercent / 100 * $def_mix_cap;
-    // $akgpart = round($akgpart, 1);
     $aagent_mats[$amat_name]['part_percent'] = $apercent; // percent per material
     $aagent_mats[$amat_name]['part_kg'] = $akgpart; // kg per material, see $def_mix_cap
     // print_rdie($aagent_mats);
 
     // compute price per material
     $apart_price = $akgpart * $master_matr_arr[$amat_name]['harga'];
-    // $apart_price = round($apart_price, 1);
     //print_rdie($amat_price);
     $aagent_mats[$amat_name]['part_price'] = $apart_price;
 
@@ -830,7 +889,6 @@ function ga_init_pop(int $num = 100): array
     $agent_arr[] = $aagent;
     // print_rdie($aagent);
   }
-
 
 
   /*
@@ -961,11 +1019,11 @@ function ga_doing_crossover(array $aga, array $agb): array
 
   $ag1 = $aga; // blx alpha
   $ag2 = $aga; // middle
-  $ag3 = $aga; // add: A+B
-  $ag4 = $aga; // max
-  $ag5 = $aga; // min
+  // $ag3 = $aga; // add: A+B
+  // $ag4 = $aga; // max
+  // $ag5 = $aga; // min
   // $ag6 = $aga; // geo mean
-  // $ag7 = $aga; // 1 value of any parent
+  $ag7 = $aga; // 1 value of any parent
   // print_rdie($ag1);
 
   $matr_arr_idx = array_keys($master_matr_arr);
@@ -988,25 +1046,25 @@ function ga_doing_crossover(array $aga, array $agb): array
     $bmax = $amax + ($alpha * $adel);
     $bmin = min($bmin, $bmax);
     $bmax = max($bmin, $bmax);
-    $ag1['mats'][$mat_name]['part'] = !is_zero($adel) ? round(random_float($bmin, $bmax), 1) : random_float(0.1, 2) * $vala;
+    $ag1['mats'][$mat_name]['part'] = !is_zero($adel) ? random_float($bmin, $bmax) : random_float(0.1, 2) * $vala;
 
     // middle
-    $ag2['mats'][$mat_name]['part'] = round(($amin + $amax) / 2, 1);
+    $ag2['mats'][$mat_name]['part'] = ($amin + $amax) / 2;
 
-    // add
-    $ag3['mats'][$mat_name]['part'] = round($amin + $amax, 1);
+    // // add
+    // $ag3['mats'][$mat_name]['part'] = $amin + $amax;
 
-    // max
-    $ag4['mats'][$mat_name]['part'] = round($amax, 1);
+    // // max
+    // $ag4['mats'][$mat_name]['part'] = $amax;
 
-    // min
-    $ag5['mats'][$mat_name]['part'] = round($amin, 1);
+    // // min
+    // $ag5['mats'][$mat_name]['part'] = $amin;
 
     // // geo mean
-    // $ag6['mats'][$mat_name]['part'] = is_zero($bmin) && is_zero($bmax) ? 0 : max(0.1, round(sqrt($bmin * $bmax), 1));
+    // $ag6['mats'][$mat_name]['part'] = is_zero($bmin) && is_zero($bmax) ? 0 : max(0.1, sqrt($bmin * $bmax));
 
-    // // 1 value of any parent
-    // $ag7['mats'][$mat_name]['part'] = random_integer(1, 10) <= 5 ? round($vala, 1) : round($valb, 1);
+    // 1 value of any parent
+    $ag7['mats'][$mat_name]['part'] = random_integer(1, 10) <= 5 ? $vala : $valb;
 
 
     // forcing crum, pur, kons always exists
@@ -1016,23 +1074,25 @@ function ga_doing_crossover(array $aga, array $agb): array
     if ($b1 || $b2 || $b3) {
       $ag1['mats'][$mat_name]['part'] = max($ag1['mats'][$mat_name]['part'], $amust_min);
       $ag2['mats'][$mat_name]['part'] = max($ag2['mats'][$mat_name]['part'], $amust_min);
-      $ag3['mats'][$mat_name]['part'] = max($ag3['mats'][$mat_name]['part'], $amust_min);
-      $ag4['mats'][$mat_name]['part'] = max($ag4['mats'][$mat_name]['part'], $amust_min);
-      $ag5['mats'][$mat_name]['part'] = max($ag5['mats'][$mat_name]['part'], $amust_min);
+      // $ag3['mats'][$mat_name]['part'] = max($ag3['mats'][$mat_name]['part'], $amust_min);
+      // $ag4['mats'][$mat_name]['part'] = max($ag4['mats'][$mat_name]['part'], $amust_min);
+      // $ag5['mats'][$mat_name]['part'] = max($ag5['mats'][$mat_name]['part'], $amust_min);
+
       // $ag6['mats'][$mat_name]['part'] = max($ag6['mats'][$mat_name]['part'], $amust_min);
-      // $ag7['mats'][$mat_name]['part'] = max($ag7['mats'][$mat_name]['part'], $amust_min);
+      $ag7['mats'][$mat_name]['part'] = max($ag7['mats'][$mat_name]['part'], $amust_min);
     }
   }
   // print_rdie($ag4);
 
   $the_pop = array();
-  if (ga_update_agent_non_zero_ops($ag1, "crossover: 1")) $the_pop[] = $ag1;
-  if (ga_update_agent_non_zero_ops($ag2, "crossover: 2")) $the_pop[] = $ag2;
-  if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3;
-  if (ga_update_agent_non_zero_ops($ag4, "crossover: 4")) $the_pop[] = $ag4;
-  if (ga_update_agent_non_zero_ops($ag5, "crossover: 5")) $the_pop[] = $ag5;
-  // if (ga_update_agent_non_zero_ops($ag6, "crossover: 6")) $the_pop[] = $ag6;
-  // if (ga_update_agent_non_zero_ops($ag7, "crossover: 7")) $the_pop[] = $ag7;
+  if (ga_update_agent_non_zero_ops($ag1, "crossover: 1")) $the_pop[] = $ag1; // 5855
+  if (ga_update_agent_non_zero_ops($ag2, "crossover: 2")) $the_pop[] = $ag2; // 6300
+  // if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3; // 6300
+  // if (ga_update_agent_non_zero_ops($ag4, "crossover: 4")) $the_pop[] = $ag4; // 6480
+  // if (ga_update_agent_non_zero_ops($ag5, "crossover: 5")) $the_pop[] = $ag5; // 7049
+
+  // if (ga_update_agent_non_zero_ops($ag6, "crossover: 6")) $the_pop[] = $ag6; // 6917
+  if (ga_update_agent_non_zero_ops($ag7, "crossover: 7")) $the_pop[] = $ag7; // 6006
 
   return $the_pop;
 }
@@ -1250,15 +1310,28 @@ function ga_mutate_by_pop_ampm(array $apop, string $mut_kind): array
   }
 
   $rets = array();
-  if (ga_update_agent_non_zero_ops($ag_sum, "mutate: ampm sum $mut_kind")) $rets[] = $ag_sum;
-  if (ga_update_agent_non_zero_ops($ag_low, "mutate: ampm lower $mut_kind")) $rets[] = $ag_low;
-  if (ga_update_agent_non_zero_ops($ag_upp, "mutate: ampm upper $mut_kind")) $rets[] = $ag_upp;
-  if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm middle $mut_kind")) $rets[] = $ag_mid;
-  if (ga_update_agent_non_zero_ops($ag_rag, "mutate: ampm full range $mut_kind")) $rets[] = $ag_rag;
+  if (ga_update_agent_non_zero_ops($ag_sum, "mutate: ampm sum $mut_kind")) $rets[] = $ag_sum; // 6480
+  // if (ga_update_agent_non_zero_ops($ag_low, "mutate: ampm lower $mut_kind")) $rets[] = $ag_low; // 7424
+  // if (ga_update_agent_non_zero_ops($ag_upp, "mutate: ampm upper $mut_kind")) $rets[] = $ag_upp; // 6480
+  // if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm middle $mut_kind")) $rets[] = $ag_mid; // 6480
+  if (ga_update_agent_non_zero_ops($ag_rag, "mutate: ampm full range $mut_kind")) $rets[] = $ag_rag; // 6480
+
+  $ag_rag2 = $ag_rag;
+  ga_merge_agent_material($ag_rag2); // 6605
+  if (ga_update_agent_non_zero_ops($ag_rag2, "mutate: merge mat ampm full range $mut_kind")) $rets[] = $ag_rag2;
+
+  $ag_sum2 = $ag_sum;
+  ga_merge_agent_material($ag_sum2); // 5059
+  if (ga_update_agent_non_zero_ops($ag_sum2, "mutate: merge mat ampm sum $mut_kind")) $rets[] = $ag_sum2;
 
   return $rets;
 }
 
+/**
+ * Update agent non zero parts and compute percent, price, etc
+ *
+ * return int non zero parts
+ */
 function ga_update_agent_non_zero_ops(array &$aagent, string $ops = ''): int
 {
   global $master_matr_arr, $def_mix_cap;
@@ -1294,14 +1367,15 @@ function ga_mutation(array $apop, string $mut_kind): array
 
   for ($i = 0; $i < $num; $i++) {
     $aga = $apop[$i];
-    // $ag1 = $aga; // add/reduce random, +/- 5%
-    // $ag2 = $aga; // multiply by 0.01, 0.999
-    // $ag3 = $aga; // multiply by 1.01-2.1
-    // $ag4 = $aga; // unzero
-    // $ag5 = $aga; // zero one material
     $ag_mmat = $aga; // merge materials
 
     /*
+    $ag1 = $aga; // add/reduce random, +/- 5%
+    $ag2 = $aga; // multiply by 0.01, 0.999
+    $ag3 = $aga; // multiply by 1.01-2.1
+    $ag4 = $aga; // unzero
+    $ag5 = $aga; // zero one material
+
     $done1 = 0;
     $done2 = 0;
     $done3 = 0;
@@ -1316,32 +1390,32 @@ function ga_mutation(array $apop, string $mut_kind): array
 
       // add/reduce random part
       if ($done_all < 1 && !is_zero($ag1['mats'][$mat_name]['part'])) {
-        $apart = (float) round($ag1['mats'][$mat_name]['part'], 1);
-        $add_perc = round(random_float(-5, 5), 1); // may plus or negative, percent
+        $apart = (float) $ag1['mats'][$mat_name]['part'];
+        $add_perc = random_float(-5, 5); // may plus or negative, percent
         $add_part = $add_perc / 100 * $apart;
         if (abs($add_perc) > 0) {
-          $ag1['mats'][$mat_name]['part'] = max(round($apart + $add_part, 1), 0);
+          $ag1['mats'][$mat_name]['part'] = max($apart + $add_part, 0);
           $done1++;
         }
       }
 
       // multiply part by 0.01, 0.999
       if ($done_all < 1 && !is_zero($ag2['mats'][$mat_name]['part'])) {
-        $small_part = round(random_float(0.01, 0.999), 3);
-        $ag2['mats'][$mat_name]['part'] = round($ag2['mats'][$mat_name]['part'] * $small_part, 1);
+        $small_part = random_float(0.01, 0.999);
+        $ag2['mats'][$mat_name]['part'] = $ag2['mats'][$mat_name]['part'] * $small_part;
         $done2++;
       }
 
       // multiply by factor: 1.01-2.1
       if ($done_all < 1 && !is_zero($ag3['mats'][$mat_name]['part'])) {
-        $mul_part = round(random_float(1.01, 2.1), 3);
+        $mul_part = random_float(1.01, 2.1);
         $ag3['mats'][$mat_name]['part'] *= $mul_part;
         $done3++;
       }
 
       // unzero empty part
       if ($done_all < 1 && is_zero($ag4['mats'][$mat_name]['part'])) {
-        $not_zero_part = round(random_float(0, 3), 1);
+        $not_zero_part = random_float(0, 3);
         if ($not_zero_part > 0) {
           $ag4['mats'][$mat_name]['part'] = $not_zero_part;
           $done4++;
@@ -1355,8 +1429,8 @@ function ga_mutation(array $apop, string $mut_kind): array
       }
 
 
-      // $ag1['mats'][$mat_name]['part'] = round($aga['mats'][$mat_name]['part'] + random_integer(0, 2), 1);
-      // $ag2['mats'][$mat_name]['part'] = round($aga['mats'][$mat_name]['part'] / random_integer(2, 5), 1);
+      // $ag1['mats'][$mat_name]['part'] = $aga['mats'][$mat_name]['part'] + random_integer(0, 2);
+      // $ag2['mats'][$mat_name]['part'] = $aga['mats'][$mat_name]['part'] / random_integer(2, 5);
       // if (is_zero($aga['mats'][$mat_name]['part'])) $ag3['mats'][$mat_name]['part'] = random_integer(0, 2);
       // else $ag3['mats'][$mat_name]['part'] = 0;
 
@@ -1382,8 +1456,8 @@ function ga_mutation(array $apop, string $mut_kind): array
     if (ga_update_agent_non_zero_ops($ag5, "mutate: 5 $mut_kind")) $the_pop[] = $ag5;
     //*/
 
-    // merge similar materials
-    ga_merge_agent_material($ag_mmat);
+    // // merge similar materials
+    ga_merge_agent_material($ag_mmat); //6825
     if (ga_update_agent_non_zero_ops($ag_mmat, "mutate: merge mat $mut_kind")) $the_pop[] = $ag_mmat;
   }
 
@@ -1482,7 +1556,7 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
   // check material distance
   if ($is_good) {
     $dist_mat = ga_dist_mat_part($aga, $agb);
-    $is_good = $dist_mat > 0.5;
+    $is_good = $dist_mat > MIN_DIST_MAT_PART;
   }
   // if ($is_good) {
   //   $dist_mat = ga_dist_mat_part_l1($aga, $agb);
@@ -1557,10 +1631,7 @@ function ga_is_good_agent_to_population(array &$main_pop, array $aagent): bool
   return $is_good;
 }
 
-/**
- * return int number of new good agent
- */
-function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $doverbose = true): int
+function ga_get_good_agents(array &$main_pop, array &$res_pop): array
 {
   global $pop_num;
 
@@ -1573,10 +1644,8 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
   $worst_fitness = (float) $agent_worst['fitness'];
   $worst_price = (float) $agent_worst['price_per_kg'];
 
-  // $best_fitness = (float) $main_pop[0]['fitness'];
-  // $del_fitness = abs($best_fitness - $worst_fitness);
-
   $good_num = 0;
+  $good_pop = array();
   foreach ($res_pop as $idx => $aagent) {
     $aagent_fitness = (float) $aagent['fitness'];
     $aagent_price = (float) $aagent['price_per_kg'];
@@ -1593,7 +1662,7 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
       // ga_is_good_agent_single($aagent) &&
       ga_is_good_agent_to_population($main_pop, $aagent)
     ) {
-      $main_pop[] = $aagent;
+      $good_pop[] = $aagent;
       $good_num++;
     }
     //--
@@ -1604,6 +1673,20 @@ function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $dover
 
     // print_rdie($aagent);
   }
+
+  return $good_pop;
+}
+
+/**
+ * return int number of new good agent
+ */
+function ga_merge_main_population(array &$main_pop, array &$res_pop, bool $doverbose = true): int
+{
+  global $pop_num;
+
+  $good_pop = ga_get_good_agents($main_pop, $res_pop);
+  $good_num = count($good_pop);
+  $main_pop = array_merge($main_pop, $good_pop);
 
   if ($good_num > 0) {
     if ($doverbose) echo "\t new=$good_num";
@@ -1711,6 +1794,8 @@ function ga_main_loop(
   $unchanged_loop = 0;
   $all_good = 0;
   $doing_stop = false;
+  $new_good = 0;
+  $fails_new_good = 0;
 
   for ($gen_loop = 0; $gen_loop < $max_gen; $gen_loop++) {
 
@@ -1721,6 +1806,11 @@ function ga_main_loop(
     $cr_pop_a = array();
     $cr_pop_b = array();
     $cr_pop_c = array();
+    $loc_pop1 = array();
+    $loc_pop2 = array();
+
+    // sort ascending, lowest fitness at front
+    ga_sort_population($main_pop);
 
     // select + tournament
     $mate_pop = ga_select($main_pop);
@@ -1728,18 +1818,26 @@ function ga_main_loop(
     // A
     $cr_pop_a = ga_crossover($mate_pop);
     $mu_pop_a = ga_mutation($cr_pop_a, 'cr');
-    // print_rdie($cr_pop);
 
     // B
     $mu_pop_b = ga_mutation($mate_pop, 'mate');
     if (count($mu_pop_b) >= 3) $cr_pop_b = ga_crossover($mu_pop_b);
 
+    // cheaps
     $mu_pop_c = ga_mutation($cheap_agents, 'cheaps');
-    // if (count($mu_pop_c) >= 3) $cr_pop_c = ga_crossover($mu_pop_c);
+    if (count($mu_pop_c) >= 3) $cr_pop_c = ga_crossover($mu_pop_c);
+
+    // local
+    if ($fails_new_good > 10 && $gen_loop > 1) {
+      $fails_new_good = 0;
+      $last_idx = array_key_last($main_pop);
+      $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx]);
+      $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[0]);
+    }
 
 
     // merge all ops
-    $res_pop = array_merge($cr_pop_a, $mu_pop_a, $cr_pop_b, $mu_pop_b, $cr_pop_c, $mu_pop_c);
+    $res_pop = array_merge($cr_pop_a, $mu_pop_a, $cr_pop_b, $mu_pop_b, $cr_pop_c, $mu_pop_c, $loc_pop1, $loc_pop2);
     ga_compute_population($res_pop);
 
     // merge main pop, delete bad agents
@@ -1777,7 +1875,7 @@ function ga_main_loop(
     $mut_cheap = count($mu_pop_c);
 
     if ($doverbose)
-      echo "\n LOOP=$gen_loop of $max_gen \tbest=$best_price,$best_fitness \tworst=$worst_price,$worst_fitness \tcheap=$ccheap,$mut_cheap";
+      echo "\n LOOP=$gen_loop of $max_gen \tbest=$best_price,$best_fitness \tworst=$worst_price,$worst_fitness \tcheap=$ccheap,$mut_cheap \tf=$fails_new_good";
     // print_r(array_keys($main_pop));
 
     //----- LOOP control
@@ -1790,7 +1888,9 @@ function ga_main_loop(
       $pro_fitness = (float) abs($del_fitness / $worst_fitness * 100);
       // if ($pro_fitness < 5) break;
       if ($pro_fitness < 5) $doing_stop = true;
-      else $doing_stop = false;
+      else {
+        $doing_stop = false;
+      }
     }
 
     // check if best fitness not changed after N loop
@@ -1815,24 +1915,37 @@ function ga_main_loop(
     $bp_good_agents = $best_params['good_agents'];
     $bp_good_count = $best_params['good_count'];
     $bp_min_price_agent = $best_params['min_price_agent'];
+    $loc_new_good = 0;
 
     if ($bp_good_count > 0 && $bp_low_price < $price_max) {
       $price_max = $bp_low_price;
       $min_price_agent = $bp_min_price_agent;
 
-      if (ga_is_good_agent_to_population($cheap_agents, $bp_min_price_agent))
+      if (ga_is_good_agent_to_population($cheap_agents, $bp_min_price_agent)) {
         $cheap_agents[] = $bp_min_price_agent;
 
+        // do local search
+        $loc_pop = ga_local_search_by_agent($main_pop, $bp_min_price_agent);
+        ga_compute_population($loc_pop);
+
+        // merge main pop, delete bad agents
+        $loc_new_good = ga_merge_main_population($main_pop, $loc_pop, $doverbose);
+        $all_good += $loc_new_good;
+      }
+
       $ccount = count($cheap_agents);
-      if ($ccount <= 6) {
+      if ($ccount <= 6 || $loc_new_good > 0) {
         $max_gen += $max_gen_delta;
         $unchanged_loop -= 100;
         $doing_stop = false;
       }
 
-      echo "\t\t bp=$bp_min_price, good=$bp_good_count, cc=$ccount \n";
+      echo "\t\t bp=$bp_min_price, good=$bp_good_count, cc=$ccount, loc=$loc_new_good \n";
     }
     // if ($bp_good_count > 0) print_rdie(array($bp_good_count, $bp_low_price, $price_max));
+
+    echo "\tng=$new_good";
+    if ($new_good < 1) $fails_new_good++;
 
 
     /*
