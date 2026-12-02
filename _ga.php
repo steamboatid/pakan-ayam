@@ -412,6 +412,7 @@ function ga_compute_agent_fitness(array &$aagent)
 function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop = 1000): array
 {
   global $master_matr_arr, $pop_num;
+  global $cheap_agents, $price_max, $price_min, $lowest_price;
 
   $matr_arr_idx = array_keys($master_matr_arr);
 
@@ -456,6 +457,26 @@ function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop
     }
     //--
     else {
+
+      // add to cheap_agents
+      $best_params = ga_best_params($good_pop);
+      $bp_min_price = (float) $best_params['min_price'];
+      $bp_low_price = $bp_min_price + 1000;
+
+      $bp_good_agents = $best_params['good_agents'];
+      $bp_good_count = $best_params['good_count'];
+      $bp_min_price_agent = $best_params['min_price_agent'];
+
+      if ($bp_good_count > 0 && $bp_low_price < $price_max) {
+        $price_max = $bp_low_price;
+        $min_price_agent = $bp_min_price_agent;
+
+        if (ga_is_good_agent_to_population($cheap_agents, $bp_min_price_agent)) {
+          $cheap_agents[] = $bp_min_price_agent;
+        }
+      }
+      // print_rdie($best_params);
+
       $fails = 0;
       echo "+$new_good ";
       $loc_pop = array_merge($loc_pop, $good_pop);
@@ -1042,8 +1063,8 @@ function ga_doing_crossover(array $aga, array $agb): array
   global $master_matr_arr, $def_mix_cap;
 
   $ag1 = $aga; // blx alpha
-  $ag2 = $aga; // middle
-  $ag3 = $aga; // add: A+B
+  // $ag2 = $aga; // middle
+  // $ag3 = $aga; // add: A+B
   // $ag4 = $aga; // max
   // $ag5 = $aga; // min
   // $ag6 = $aga; // geo mean
@@ -1072,11 +1093,11 @@ function ga_doing_crossover(array $aga, array $agb): array
     $bmax = max($bmin, $bmax);
     $ag1['mats'][$mat_name]['part'] = !is_zero($adel) ? random_float($bmin, $bmax) : random_float(0.1, 2) * $vala;
 
-    // middle
-    $ag2['mats'][$mat_name]['part'] = ($amin + $amax) / 2;
+    // // middle
+    // $ag2['mats'][$mat_name]['part'] = ($amin + $amax) / 2;
 
-    // add
-    $ag3['mats'][$mat_name]['part'] = $amin + $amax;
+    // // add
+    // $ag3['mats'][$mat_name]['part'] = $amin + $amax;
 
     // // max
     // $ag4['mats'][$mat_name]['part'] = $amax;
@@ -1097,7 +1118,7 @@ function ga_doing_crossover(array $aga, array $agb): array
     $b3 = is_mat_for_sow($mat_name) && is_target_age_sow();
     if ($b1 || $b2 || $b3) {
       $ag1['mats'][$mat_name]['part'] = max($ag1['mats'][$mat_name]['part'], $amust_min);
-      $ag2['mats'][$mat_name]['part'] = max($ag2['mats'][$mat_name]['part'], $amust_min);
+      // $ag2['mats'][$mat_name]['part'] = max($ag2['mats'][$mat_name]['part'], $amust_min);
       // $ag3['mats'][$mat_name]['part'] = max($ag3['mats'][$mat_name]['part'], $amust_min);
       // $ag4['mats'][$mat_name]['part'] = max($ag4['mats'][$mat_name]['part'], $amust_min);
       // $ag5['mats'][$mat_name]['part'] = max($ag5['mats'][$mat_name]['part'], $amust_min);
@@ -1110,8 +1131,8 @@ function ga_doing_crossover(array $aga, array $agb): array
 
   $the_pop = array();
   if (ga_update_agent_non_zero_ops($ag1, "crossover: 1")) $the_pop[] = $ag1; // 5855
-  if (ga_update_agent_non_zero_ops($ag2, "crossover: 2")) $the_pop[] = $ag2; // 6300
-  if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3; // 6300
+  // if (ga_update_agent_non_zero_ops($ag2, "crossover: 2")) $the_pop[] = $ag2; // 6300
+  // if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3; // 6300
   // if (ga_update_agent_non_zero_ops($ag4, "crossover: 4")) $the_pop[] = $ag4; // 6480
   // if (ga_update_agent_non_zero_ops($ag5, "crossover: 5")) $the_pop[] = $ag5; // 7049
 
@@ -1336,13 +1357,13 @@ function ga_mutate_by_pop_ampm(array $apop, string $mut_kind): array
   $rets = array();
   if (ga_update_agent_non_zero_ops($ag_sum, "mutate: ampm sum $mut_kind")) $rets[] = $ag_sum; // 6480
   // if (ga_update_agent_non_zero_ops($ag_low, "mutate: ampm lower $mut_kind")) $rets[] = $ag_low; // 7424
-  // if (ga_update_agent_non_zero_ops($ag_upp, "mutate: ampm upper $mut_kind")) $rets[] = $ag_upp; // 6480
-  // if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm middle $mut_kind")) $rets[] = $ag_mid; // 6480
+  if (ga_update_agent_non_zero_ops($ag_upp, "mutate: ampm upper $mut_kind")) $rets[] = $ag_upp; // 6480
+  if (ga_update_agent_non_zero_ops($ag_mid, "mutate: ampm middle $mut_kind")) $rets[] = $ag_mid; // 6480
   if (ga_update_agent_non_zero_ops($ag_rag, "mutate: ampm full range $mut_kind")) $rets[] = $ag_rag; // 6480
 
-  $ag_rag2 = $ag_rag;
-  ga_merge_agent_material($ag_rag2); // 6605
-  if (ga_update_agent_non_zero_ops($ag_rag2, "mutate: merge mat ampm full range $mut_kind")) $rets[] = $ag_rag2;
+  // $ag_rag2 = $ag_rag;
+  // ga_merge_agent_material($ag_rag2); // 6605
+  // if (ga_update_agent_non_zero_ops($ag_rag2, "mutate: merge mat ampm full range $mut_kind")) $rets[] = $ag_rag2;
 
   $ag_sum2 = $ag_sum;
   ga_merge_agent_material($ag_sum2); // 5059
@@ -1857,12 +1878,15 @@ function ga_main_loop(
       $fails_new_good = 0;
 
       $last_idx = array_key_last($main_pop);
-      $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx], 50);
+      $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx], $gen_loop);
 
-      $rand_idx = random_integer(1, $last_idx - 1);
-      // $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[$rand_idx]);
+      $last_idx = array_key_last($mate_pop);
+      $loc_pop2 = ga_local_search_by_agent($mate_pop, $mate_pop[$last_idx], $gen_loop);
 
-      // $loc_pop3 = ga_local_search_by_agent($main_pop, $main_pop[0]);
+      // $rand_idx = random_integer(1, $last_idx - 1);
+      // $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[$rand_idx], $gen_loop);
+
+      // $loc_pop3 = ga_local_search_by_agent($main_pop, $main_pop[0], $gen_loop);
     }
 
 
@@ -1879,7 +1903,7 @@ function ga_main_loop(
     // if ($new_good > 0) $max_gen = (int) round($max_gen * 1.05);
     if ($new_good > 0) {
       $inc_good = min(2, $new_good);
-      if ($dolongloop) {
+      if ($dolongloop && $gen_loop < MIN_GEN_LOOP) {
         $max_gen += $max_gen_delta * $inc_good;
         $unchanged_loop -= 100;
         $doing_stop = false;
@@ -1955,7 +1979,7 @@ function ga_main_loop(
         $cheap_agents[] = $bp_min_price_agent;
 
         // do local search
-        $loc_pop = ga_local_search_by_agent($main_pop, $bp_min_price_agent);
+        $loc_pop = ga_local_search_by_agent($main_pop, $bp_min_price_agent, $gen_loop);
         ga_compute_population($loc_pop);
 
         // merge main pop, delete bad agents
@@ -1964,7 +1988,7 @@ function ga_main_loop(
       }
 
       $ccount = count($cheap_agents);
-      if ($ccount <= 6 || $loc_new_good > 0) {
+      if ($gen_loop < MIN_GEN_LOOP && ($ccount <= 6 || $loc_new_good > 0)) {
         $max_gen += $max_gen_delta;
         $unchanged_loop -= 100;
         $doing_stop = false;

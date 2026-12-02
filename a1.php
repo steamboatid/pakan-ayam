@@ -57,7 +57,7 @@ $karbo_max = 0;
 $lemak_max = 9; // 7-8
 $serat_max = 7; // 5-6
 $kkalkg_min = 3000;
-$kkalkg_max = 3500;
+$kkalkg_max = 3300;
 
 
 // not used materials
@@ -84,7 +84,7 @@ unset($master_matr_arr['tkangkung']); // masuk suplemen
 // unset($master_matr_arr['tonggok']);
 
 
-//----- NEW LIMIT FOR AYAM BURAS PEDAGING
+//----- NEW LIMIT FOR BABI & AYAM BURAS PEDAGING
 mod_material_max_min_perc('tgaplek', 99);
 mod_material_max_min_perc('gamblong', 99);
 mod_material_max_min_perc('tonggok', 99);
@@ -104,8 +104,8 @@ if ($target_age == 'starter') {
   $protein_max = 21;
   $karbo_min = 50;
   $karbo_max = 100;
-  $lemak_max = 8;
-  $serat_max = 5;
+  // $lemak_max = 8;
+  $serat_max = 6;
 
   // mod material
   // mod_material_max_min_perc('sbmsapuan', 60);
@@ -157,7 +157,7 @@ if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1) pr
 
 
 
-$pop_num = 100; // maximum agents in population
+$pop_num = 50; // maximum agents in population
 $max_gen = 100; // maximum generation loop
 $max_gen_delta = 1;
 $lowest_price = PHP_INT_MAX;
