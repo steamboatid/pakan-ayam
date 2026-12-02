@@ -323,9 +323,9 @@ function ga_compute_agent_fitness(array &$aagent)
     // forcing good materials, for protein
     if (
       // is_mat_used_by_agent($aagent, 'tampkedelai') ||
-      is_mat_used_by_agent($aagent, 'tikan60') ||
-      is_mat_used_by_agent($aagent, 'tikan50') ||
-      is_mat_used_by_agent($aagent, 'tikan27') ||
+      // is_mat_used_by_agent($aagent, 'tikan60') ||
+      // is_mat_used_by_agent($aagent, 'tikan50') ||
+      // is_mat_used_by_agent($aagent, 'tikan27') ||
       is_mat_used_by_agent($aagent, 'tkedelai')
     ) {
       $fit_mul *= 0.1;
@@ -336,6 +336,15 @@ function ga_compute_agent_fitness(array &$aagent)
     // ) {
     //   $fit_mul *= 0.1;
     // }
+
+    $b1 = is_mat_used_by_agent($aagent, 'tikan60') && is_mat_used_by_agent($aagent, 'tikan50');
+    $b2 = is_mat_used_by_agent($aagent, 'tikan60') && is_mat_used_by_agent($aagent, 'tikan27');
+    $b3 = is_mat_used_by_agent($aagent, 'tikan50') && is_mat_used_by_agent($aagent, 'tikan27');
+    if ($b1 || $b2 || $b3) {
+      $fit_mul *= 10;
+      $str_mul[] = 'tikan-too-many';
+      $str_err[] = 'tikan-too-many';
+    }
   }
   //*/
 
