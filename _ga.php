@@ -411,7 +411,7 @@ function ga_compute_agent_fitness(array &$aagent)
 
 function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop = 1000): array
 {
-  global $master_matr_arr, $def_mix_cap;
+  global $master_matr_arr, $pop_num;
 
   $matr_arr_idx = array_keys($master_matr_arr);
 
@@ -437,6 +437,12 @@ function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop
       $new_part = max(0.05, $apart + (0.05 * $aloop));
       $ag2['mats'][$amat_name]['part'] = $new_part;
       $res_pop[] = $ag2;
+
+      // // random
+      // $ag3 = $aagent;
+      // $new_part = max(0.05, $apart + random_float(0, $apart * 0.05 * $aloop));
+      // $ag3['mats'][$amat_name]['part'] = $new_part;
+      // $res_pop[] = $ag3;
     }
 
     ga_compute_population($res_pop);
@@ -453,7 +459,7 @@ function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop
       $fails = 0;
       echo "+$new_good ";
       $loc_pop = array_merge($loc_pop, $good_pop);
-      // if (count($loc_pop) > 10) break;
+      if (count($loc_pop) > $pop_num) break;
     }
   }
 
@@ -1037,7 +1043,7 @@ function ga_doing_crossover(array $aga, array $agb): array
 
   $ag1 = $aga; // blx alpha
   $ag2 = $aga; // middle
-  // $ag3 = $aga; // add: A+B
+  $ag3 = $aga; // add: A+B
   // $ag4 = $aga; // max
   // $ag5 = $aga; // min
   // $ag6 = $aga; // geo mean
@@ -1069,8 +1075,8 @@ function ga_doing_crossover(array $aga, array $agb): array
     // middle
     $ag2['mats'][$mat_name]['part'] = ($amin + $amax) / 2;
 
-    // // add
-    // $ag3['mats'][$mat_name]['part'] = $amin + $amax;
+    // add
+    $ag3['mats'][$mat_name]['part'] = $amin + $amax;
 
     // // max
     // $ag4['mats'][$mat_name]['part'] = $amax;
@@ -1105,7 +1111,7 @@ function ga_doing_crossover(array $aga, array $agb): array
   $the_pop = array();
   if (ga_update_agent_non_zero_ops($ag1, "crossover: 1")) $the_pop[] = $ag1; // 5855
   if (ga_update_agent_non_zero_ops($ag2, "crossover: 2")) $the_pop[] = $ag2; // 6300
-  // if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3; // 6300
+  if (ga_update_agent_non_zero_ops($ag3, "crossover: 3")) $the_pop[] = $ag3; // 6300
   // if (ga_update_agent_non_zero_ops($ag4, "crossover: 4")) $the_pop[] = $ag4; // 6480
   // if (ga_update_agent_non_zero_ops($ag5, "crossover: 5")) $the_pop[] = $ag5; // 7049
 
@@ -1826,6 +1832,7 @@ function ga_main_loop(
     $cr_pop_c = array();
     $loc_pop1 = array();
     $loc_pop2 = array();
+    $loc_pop3 = array();
 
     // sort ascending, lowest fitness at front
     ga_sort_population($main_pop);
@@ -1848,14 +1855,19 @@ function ga_main_loop(
     // local
     if ($fails_new_good > 10 && $gen_loop > 1) {
       $fails_new_good = 0;
+
       $last_idx = array_key_last($main_pop);
-      $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx]);
-      $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[0]);
+      $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx], 50);
+
+      $rand_idx = random_integer(1, $last_idx - 1);
+      // $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[$rand_idx]);
+
+      // $loc_pop3 = ga_local_search_by_agent($main_pop, $main_pop[0]);
     }
 
 
     // merge all ops
-    $res_pop = array_merge($cr_pop_a, $mu_pop_a, $cr_pop_b, $mu_pop_b, $cr_pop_c, $mu_pop_c, $loc_pop1, $loc_pop2);
+    $res_pop = array_merge($cr_pop_a, $mu_pop_a, $cr_pop_b, $mu_pop_b, $cr_pop_c, $mu_pop_c, $loc_pop1, $loc_pop2, $loc_pop3);
     ga_compute_population($res_pop);
 
     // merge main pop, delete bad agents

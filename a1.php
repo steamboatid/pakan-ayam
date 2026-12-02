@@ -157,7 +157,7 @@ if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1) pr
 
 
 
-$pop_num = 50; // maximum agents in population
+$pop_num = 100; // maximum agents in population
 $max_gen = 100; // maximum generation loop
 $max_gen_delta = 1;
 $lowest_price = PHP_INT_MAX;
