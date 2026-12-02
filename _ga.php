@@ -409,7 +409,7 @@ function ga_compute_agent_fitness(array &$aagent)
 }
 
 
-function ga_local_search_by_agent(array &$main_pop, array $aagent): array
+function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop = 1000): array
 {
   global $master_matr_arr, $def_mix_cap;
 
@@ -418,7 +418,7 @@ function ga_local_search_by_agent(array &$main_pop, array $aagent): array
   $aloop = 0;
   $fails = 0;
   $loc_pop = array();
-  while ($aloop < 1000) {
+  while ($aloop < $max_loop) {
     $aloop++;
 
     $res_pop = array();
@@ -898,6 +898,15 @@ function ga_init_pop(int $num = 100): array
     $agent_arr[] = $aagent;
     // print_rdie($aagent);
   }
+
+
+  // // print_rdie($agent_arr);
+  // ga_sort_population($agent_arr);
+  // $loc_pop = ga_local_search_by_agent($agent_arr, $agent_arr[0], 10);
+  // ga_compute_population($loc_pop);
+  // $new_good = ga_merge_main_population($agent_arr, $loc_pop, false);
+  // if ($new_good > 0) $agent_arr = array_merge($agent_arr, $loc_pop);
+  // // print_rdie(array($agent_arr, count($agent_arr)));
 
 
   /*
