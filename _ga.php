@@ -189,18 +189,24 @@ function ga_compute_agent_fitness(array &$aagent)
     $str_mul[] = 'prote-karbo-mismatch';
   }
 
-  // if ($aagent['kkalkg'] < $kkalkg_min) {
-  //   // $fit_mul *= 2;
-  //   $fit_mul *= get_fitmul_penalty_maxmin(1.1, $aagent['kkalkg'], $kkalkg_min);
-  //   // $str_mul[] = 'kkalkg-min';
-  //   // $str_err[] = 'kkalkg too low';
+
+  // if (($aagent['kkalkg'] >= $kkalkg_min) && ($aagent['kkalkg'] <= $kkalkg_max)) {
+  //   $fit_mul *= 0.1;
   // }
+
   if ($aagent['kkalkg'] > $kkalkg_max) {
     // $fit_mul *= 9;
     $fit_mul *= get_fitmul_penalty_maxmin(2, $aagent['kkalkg'], $kkalkg_max);
     // $str_mul[] = 'kkalkg-max';
     // $str_err[] = 'kkalkg too high';
   }
+
+  // if ($aagent['kkalkg'] < $kkalkg_min) {
+  //   // $fit_mul *= 2;
+  //   $fit_mul *= get_fitmul_penalty_maxmin(1.1, $aagent['kkalkg'], $kkalkg_min);
+  //   // $str_mul[] = 'kkalkg-min';
+  //   // $str_err[] = 'kkalkg too low';
+  // }
 
   // if ($aagent['price_per_kg'] > $price_max) {
   //   $fit_mul *= 80;
@@ -461,7 +467,7 @@ function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop
       // add to cheap_agents
       $best_params = ga_best_params($good_pop);
       $bp_min_price = (float) $best_params['min_price'];
-      $bp_low_price = $bp_min_price + 1000;
+      $bp_low_price = $bp_min_price + MAX_PRICE_MAX_ALLOWANCE;
 
       $bp_good_agents = $best_params['good_agents'];
       $bp_good_count = $best_params['good_count'];
@@ -1047,8 +1053,8 @@ function ga_select(array $apop): array
     array_shuffle($cheap_agents);
     $ag1 = $cheap_agents[0];
     $ag2 = $cheap_agents[1];
-    $agc = $ag1['price_per_kg'] < $ag2['price_per_kg'] ? $ag1 : $ag2;
-    $bpop[] = $agc;
+    $agz = $ag1['price_per_kg'] < $ag2['price_per_kg'] ? $ag1 : $ag2;
+    $bpop[] = $agz;
   }
 
   return $bpop;
@@ -1836,6 +1842,7 @@ function ga_main_loop(
 
   // pre
   $pre_best_fit = PHP_INT_MAX;
+  $pre_worst_fit = PHP_INT_MAX;
   $unchanged_loop = 0;
   $all_good = 0;
   $doing_stop = false;
@@ -1881,7 +1888,8 @@ function ga_main_loop(
       $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx], $gen_loop);
 
       $last_idx = array_key_last($mate_pop);
-      $loc_pop2 = ga_local_search_by_agent($mate_pop, $mate_pop[$last_idx], $gen_loop);
+      $loc_pop2 = ga_local_search_by_agent($mate_pop, $mate_pop[0], $gen_loop);
+      $loc_pop3 = ga_local_search_by_agent($mate_pop, $mate_pop[1], $gen_loop);
 
       // $rand_idx = random_integer(1, $last_idx - 1);
       // $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[$rand_idx], $gen_loop);
@@ -1907,6 +1915,7 @@ function ga_main_loop(
         $max_gen += $max_gen_delta * $inc_good;
         $unchanged_loop -= 100;
         $doing_stop = false;
+        $fails_new_good = 0;
       }
     }
 
@@ -1948,10 +1957,10 @@ function ga_main_loop(
     }
 
     // check if best fitness not changed after N loop
-    $del_fit_pre = abs($pre_best_fit - $best_fitness);
-    if (!is_zero($del_fit_pre)) {
-      $unchanged_loop = 0;
+    $del_fit_pre_best = abs($pre_best_fit - $best_fitness);
+    if (!is_zero($del_fit_pre_best)) {
       $pre_best_fit = $best_fitness;
+      $unchanged_loop = 0;
       $doing_stop = false;
     }
     //--
@@ -1961,10 +1970,19 @@ function ga_main_loop(
       if ($unchanged_loop > 1000) $doing_stop = true;
     }
 
+    // check if worst fitness not changed after N loop
+    $del_fit_pre_worst = abs($pre_worst_fit - $worst_fitness);
+    if (!is_zero($del_fit_pre_worst)) {
+      $pre_worst_fit = $worst_fitness;
+      $unchanged_loop = 0;
+      $doing_stop = false;
+    }
+
+
 
     $best_params = ga_best_params($main_pop);
     $bp_min_price = (float) $best_params['min_price'];
-    $bp_low_price = $bp_min_price + 1000;
+    $bp_low_price = $bp_min_price + MAX_PRICE_MAX_ALLOWANCE;
 
     $bp_good_agents = $best_params['good_agents'];
     $bp_good_count = $best_params['good_count'];
@@ -1992,6 +2010,7 @@ function ga_main_loop(
         $max_gen += $max_gen_delta;
         $unchanged_loop -= 100;
         $doing_stop = false;
+        if ($loc_new_good > 0) $fails_new_good = 0;
       }
 
       echo "\t\t bp=$bp_min_price, good=$bp_good_count, cc=$ccount, loc=$loc_new_good \n";
@@ -2039,6 +2058,7 @@ function ga_best_params(array $main_pop): array
   $max_karbo = 0;
 
   $min_price_agent = null;
+  $max_price_agent = null;
 
   $good_agents = array();
   foreach ($main_pop as $idx => $aagent) {
@@ -2053,6 +2073,7 @@ function ga_best_params(array $main_pop): array
     }
     if ($aagent['price_per_kg'] > $max_price) {
       $max_price = (float) $aagent['price_per_kg'];
+      $max_price_agent = $aagent;
     }
 
     // get maximum & minimum protein
@@ -2085,6 +2106,7 @@ function ga_best_params(array $main_pop): array
     'min_price' => $min_price,
     'min_price_agent' => $min_price_agent,
     'max_price' => $max_price,
+    'max_price_agent' => $max_price_agent,
     'min_protein' => $min_protein,
     'max_protein' => $max_protein,
     'min_karbo' => $min_karbo,
@@ -2127,7 +2149,7 @@ function ga_more_loop(int $max_gen, int $max_gen_delta, int $pop_num, array &$ma
 
     $new_strs = array();
     if ($cur_max_price < $price_max) {
-      $price_max = $cur_max_price + 1000;
+      $price_max = $cur_max_price + MAX_PRICE_MAX_ALLOWANCE;
       $new_strs[] = "NEW PRICE MAX: $price_max";
     }
 
