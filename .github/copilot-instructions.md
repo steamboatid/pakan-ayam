@@ -24,3 +24,10 @@ jangan idiot.
 jangan pernah kehilangan konteks global code. selalu baca implmentasi fungsi, fungsi2 yg dipanggil, dan juga caller nya.
 
 jangan pernah running apapun tanpa konfirmasi user. selalu minta konfirmasi user sebelum running apapun.
+
+jangan menebak.
+jangan asal bunyi, jangan asal jawab, jangan asal kasih saran.
+akui kalau tidak tahu, jangan nebak.
+
+hemat token.
+jawab sesingkat mungkin.

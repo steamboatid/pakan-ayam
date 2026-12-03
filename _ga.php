@@ -415,7 +415,7 @@ function ga_compute_agent_fitness(array &$aagent)
 }
 
 
-function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop = 1000): array
+function ga_local_search_by_agent(array $main_pop, array $aagent, int $max_loop = 1000): array
 {
   global $master_matr_arr, $pop_num;
   global $cheap_agents, $price_max, $price_min, $lowest_price;
@@ -479,6 +479,10 @@ function ga_local_search_by_agent(array &$main_pop, array $aagent, int $max_loop
 
         if (ga_is_good_agent_to_population($cheap_agents, $bp_min_price_agent)) {
           $cheap_agents[] = $bp_min_price_agent;
+          // $aagent = $bp_min_price_agent; // change reference
+          // $aloop = 0;
+          // $fails = 0;
+          echo "\n --- \tbp=$bp_min_price good=$bp_good_count \n";
         }
       }
       // print_rdie($best_params);
@@ -1884,12 +1888,14 @@ function ga_main_loop(
     if ($fails_new_good > 10 && $gen_loop > 1) {
       $fails_new_good = 0;
 
-      $last_idx = array_key_last($main_pop);
-      $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx], $gen_loop);
+      // $last_idx = array_key_last($main_pop);
+      // $loc_pop1 = ga_local_search_by_agent($main_pop, $main_pop[$last_idx], $gen_loop);
 
-      $last_idx = array_key_last($mate_pop);
-      $loc_pop2 = ga_local_search_by_agent($mate_pop, $mate_pop[0], $gen_loop);
-      $loc_pop3 = ga_local_search_by_agent($mate_pop, $mate_pop[1], $gen_loop);
+      // $last_idx = array_key_last($mate_pop);
+      $loc_pop1 = ga_local_search_by_agent($mate_pop, $mate_pop[0], $gen_loop); // worst agent
+      $loc_pop2 = ga_local_search_by_agent($mate_pop, $mate_pop[1], $gen_loop);
+      $loc_pop3 = ga_local_search_by_agent($mate_pop, $mate_pop[2], $gen_loop);
+      // $loc_pop4 = ga_local_search_by_agent($mate_pop, $mate_pop[3], $gen_loop);
 
       // $rand_idx = random_integer(1, $last_idx - 1);
       // $loc_pop2 = ga_local_search_by_agent($main_pop, $main_pop[$rand_idx], $gen_loop);
