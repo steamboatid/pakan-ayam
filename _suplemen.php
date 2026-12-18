@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 global $master_supl_arr, $def_mix_cap, $suplemen_price_per_kg, $suplemen_price_per_mix;
 
+// vitamin, mineral, asam amino, enzym
+// herbal, antioksidan
+
 // topmix (medion)	150
 // prozyme (medion)	50
 // belazyme / natuzyme	50
