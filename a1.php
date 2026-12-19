@@ -180,7 +180,32 @@ elseif ($target_age == 'telur' || $target_age == 'layer') {
   mod_material_max_min_perc('tikan50', 10);
   mod_material_max_min_perc('tikan60', 10);
 }
-if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1) print_rdie("FATAL ERROR: \$target_age $target_age");
+//--
+elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'kon') {
+  $protein_min = 37;
+  $protein_max = 50;
+  $karbo_min = 2; // 60-65
+  $karbo_max = 30;
+  // $lemak_max = 9;
+  $serat_max = 8;
+  // $price_max = 6500;
+
+  // not used materials
+  unset($master_matr_arr['crum591']);
+  unset($master_matr_arr['crum592']); // using cp112
+  unset($master_matr_arr['cp112']);
+  //
+
+  mod_material_max_min_perc('tikan27', 30);
+  mod_material_max_min_perc('tikan50', 30);
+  mod_material_max_min_perc('tikan60', 30);
+}
+
+if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1)
+  print_rdie(array(
+    "FATAL ERROR: \$target_age $target_age",
+    "$protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1"
+  ));
 
 
 
