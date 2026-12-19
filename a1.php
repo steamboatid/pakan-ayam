@@ -70,7 +70,7 @@ unset($master_matr_arr['sbmsapuan']);  // kerikil kecil
 unset($master_matr_arr['trajukerang']); // masuk suplemen
 unset($master_matr_arr['tkangkung']); // masuk suplemen
 
-// unset($master_matr_arr['gamblong']); // mamel
+unset($master_matr_arr['gamblong']); // mamel
 // unset($master_matr_arr['tkanola']); // no supplier
 
 
