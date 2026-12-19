@@ -27,11 +27,21 @@ $ori_master_supl_arr = array(
   'topmix_medion' => array(
     23000, //harga, per kemasan
     500, //gram, kemasan
-    500, //porsi, per 100kg pakan
+    300, //porsi, per 100kg pakan
     0, //ongkir, lokal wonorejo rungkut
 
-    400, // min porsi GA, per 100kg pakan
-    550, // max porsi GA, per 100kg pakan
+    250, // min porsi GA, per 100kg pakan
+    350, // max porsi GA, per 100kg pakan
+    1, // amust
+  ),
+  'mineral_feed_supplement' => array(
+    12000, //harga, per kemasan
+    1000, //gram, kemasan
+    1000, //porsi, per 100kg pakan
+    0, //ongkir, lokal wonorejo rungkut
+
+    1000, // min porsi GA, per 100kg pakan
+    2000, // max porsi GA, per 100kg pakan
     1, // amust
   ),
   'prozyme_medion' => array(
@@ -44,25 +54,25 @@ $ori_master_supl_arr = array(
     110, // max porsi GA, per 100kg pakan
     1, // amust
   ),
-  'belazyme_natuzyme' => array(
-    75000, //harga, per kemasan
-    1000, //gram, kemasan
-    75, //porsi, per 100kg pakan
-    0, //ongkir, lokal wonorejo rungkut
+  // 'belazyme_natuzyme' => array(
+  //   75000, //harga, per kemasan
+  //   1000, //gram, kemasan
+  //   75, //porsi, per 100kg pakan
+  //   0, //ongkir, lokal wonorejo rungkut
 
-    50, // min porsi GA, per 100kg pakan
-    100, // max porsi GA, per 100kg pakan
-    1, // amust
-  ),
+  //   50, // min porsi GA, per 100kg pakan
+  //   100, // max porsi GA, per 100kg pakan
+  //   1, // amust
+  // ),
 
   'herbal_growth_promoter' => array(
-    30000, //harga, per kemasan
+    21000, //harga, per kemasan, 30000=babi, 21000=ayam
     1000, //gram, kemasan
     320, //porsi, per 100kg pakan
     0, //ongkir, lokal wonorejo rungkut
 
-    300, // min porsi GA, per 100kg pakan
-    500, // max porsi GA, per 100kg pakan
+    100, // min porsi GA, per 100kg pakan
+    1500, // max porsi GA, per 100kg pakan
     1, // amust
   ),
 
@@ -74,7 +84,7 @@ $ori_master_supl_arr = array(
     0, //ongkir, lokal wonorejo rungkut
 
     100, // min porsi GA, per 100kg pakan
-    500, // max porsi GA, per 100kg pakan
+    1500, // max porsi GA, per 100kg pakan
     0, // amust
   ),
 

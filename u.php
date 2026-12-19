@@ -51,7 +51,7 @@ include __DIR__ . "/_ga-sup.php";
 // print_rdie($master_matr_arr);
 
 
-$bundle_kind = 'A';
+$bundle_kind = 'B';
 if (isset($argv[1])) $bundle_kind = strtoupper(trim($argv[1]));
 
 

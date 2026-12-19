@@ -541,6 +541,30 @@ function sup_ga_mutate_max_filler(array $aref): array|bool
   else return false;
 }
 
+function sup_ga_mutate_max_herbal(array $aref): array|bool
+{
+  global $master_supl_arr;
+
+  // $porsi_hgp = $aref['mats']['herbal_growth_promoter']['porsi'];
+  // $porsi_tml = $aref['mats']['temulawak']['porsi'];
+
+  // // skip if already big
+  // if ($porsi_tml >= $porsi_hgp) return false;
+
+  $max_hgp = $master_supl_arr['herbal_growth_promoter']['max_porsi'];
+  $max_tml = $master_supl_arr['herbal_growth_promoter']['max_porsi'];
+  $max_porsi = max($max_hgp, $max_tml);
+
+  $agf = $aref;
+  $agf['mats']['herbal_growth_promoter']['porsi'] = $max_porsi;
+  $agf['mats']['temulawak']['porsi'] = $max_porsi;
+  sup_ga_fixing_agent_mats($agf, $aref);
+  // print_rdie($agf['mats']);
+
+  if (sup_ga_update_agent_non_zero_ops($agf, "mutate: max herbal")) return $agf;
+  else return false;
+}
+
 function sup_ga_mutation(array $apop, string $mut_kind): array
 {
   global $master_supl_arr, $master_filler_arr;
@@ -640,14 +664,17 @@ function sup_ga_mutation(array $apop, string $mut_kind): array
 
   // maximize filler, $master_filler_arr
   $fil_pop = array();
-  $agf = sup_ga_mutate_max_filler($aga);
-  if (is_array($agf)) $fil_pop[] = $agf;
+  $her_pop = array();
+  $mut_pop = array_merge($the_pop, array($aga));
 
-  foreach ($the_pop as $amut_agent) {
+  foreach ($mut_pop as $amut_agent) {
     $agf = sup_ga_mutate_max_filler($amut_agent);
     if (is_array($agf)) $fil_pop[] = $agf;
+
+    $agh = sup_ga_mutate_max_herbal($amut_agent);
+    if (is_array($agh)) $her_pop[] = $agh;
   }
-  $the_pop = array_merge($the_pop, $fil_pop);
+  $the_pop = array_merge($the_pop, $fil_pop, $her_pop);
 
   return $the_pop;
 }
