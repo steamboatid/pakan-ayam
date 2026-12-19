@@ -21,6 +21,24 @@ function print_rdie(mixed $a)
   die();
 }
 
+function print_rr(mixed $a)
+{
+  print_r($a);
+  $aa = debug_backtrace();
+  if (isset($aa[0])) {
+    // print_r($aa[0]);
+    echo "\n\n CALLER:";
+    for ($i = 0; $i < 5; $i++) {
+      if (!isset($aa[$i])) continue;
+      $afile = $aa[$i]['file'];
+      $aline = $aa[$i]['line'];
+      echo "\n$afile --- $aline";
+    }
+    echo "\n\n";
+  }
+  // die();
+}
+
 function array_shuffle(array &$src)
 {
   global $prng;
@@ -196,6 +214,17 @@ function mod_material_max_min_perc(string $mat_name, float $amax, float $amin = 
 
   if (!isset($master_matr_arr[$mat_name])) return;
 
+  $master_matr_arr[$mat_name]['maxperc'] = $amax;
+  $master_matr_arr[$mat_name]['minperc'] = $amin;
+}
+
+function mod_material_amust_max_min_perc(string $mat_name, float $amax, float $amin = 0.0)
+{
+  global $master_matr_arr;
+
+  if (!isset($master_matr_arr[$mat_name])) return;
+
+  $master_matr_arr[$mat_name]['amust'] = 1;
   $master_matr_arr[$mat_name]['maxperc'] = $amax;
   $master_matr_arr[$mat_name]['minperc'] = $amin;
 }

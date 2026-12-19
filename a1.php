@@ -15,7 +15,7 @@ global $main_pop, $sel_pop;
 global $protein_min, $protein_max, $karbo_min, $karbo_max, $price_max, $kkalkg_min;
 global $lemak_max, $serat_max;
 global $susu_max, $roti_max, $khijau_max;
-global $def_mix_cap, $suplemen_price_per_kg, $suplemen_price_per_mix;
+global $def_mix_cap, $suplemen_price_per_kg_mix, $suplemen_price_per_mix;
 global $min_price_agent, $cheap_agents, $best_agents;
 global $lowest_price;
 
@@ -28,7 +28,7 @@ $target_fam = 'AYAM';
 $target_age = 'finisher';
 
 // used by suplemen
-$suplemen_price_per_kg = 0;
+$suplemen_price_per_kg_mix = 0;
 $suplemen_price_per_mix = 0;
 $def_mix_cap = 100; // 100 kg mixing cap
 $price_max = 17000; // set this high at first, then will be adjusted by GA
@@ -69,6 +69,9 @@ unset($master_matr_arr['sbmsapuan']);  // kerikil kecil
 unset($master_matr_arr['trajukerang']); // masuk suplemen
 unset($master_matr_arr['tkangkung']); // masuk suplemen
 
+unset($master_matr_arr['gamblong']); // mamel
+// unset($master_matr_arr['tkanola']); // no supplier
+
 
 //----- FOR BABI, FOR CHEAP VARIAN, PLEASE COMMENT BELOW
 //----- FOR AYAM, PLEASE COMMENT BELOW
@@ -88,10 +91,10 @@ unset($master_matr_arr['tkangkung']); // masuk suplemen
 mod_material_max_min_perc('tgaplek', 99);
 mod_material_max_min_perc('gamblong', 99);
 mod_material_max_min_perc('tonggok', 99);
-mod_material_max_min_perc('tkedelai', 50);
+mod_material_max_min_perc('tkedelai', 15); // mahal
 mod_material_max_min_perc('tampkedelai', 15); // batasi ketat karena kadar garam tinggi, 15% max
 mod_material_max_min_perc('tbkopra', 25);
-mod_material_max_min_perc('jagung', 15, 5);
+mod_material_max_min_perc('jagung', 25, 5);
 
 mod_material_max_min_perc('tikan27', 15);
 mod_material_max_min_perc('tikan50', 15);

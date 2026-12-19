@@ -17,3 +17,9 @@ define('SIMILAR_KARBO_PROTEIN', 10); // similarity distance
 define('MIN_DIST_MAT_PART', 0.5); // minimum distance between two agents in terms of material parts
 define('MIN_GEN_LOOP', 300); // minimum gen_loop before stopping
 define('MAX_PRICE_MAX_ALLOWANCE', 1000); // maximum price max allowance
+
+
+// for suplemen
+define('MIN_DIST_MAT_PORSI', 1); // minimum distance between two agents in terms of suplement porsi, grams
+define('MIN_DIST_FITNESS', 1); // minimum difference on fitness
+define('TOO_SMALL_GRAM_SUPL', 5); // too small gram for suplemen

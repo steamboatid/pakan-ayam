@@ -1,0 +1,54 @@
+
+  // lokasi tunge
+  // 'tepung_rajungan_kerang' => array(
+  //   4500, //harga, per kemasan
+  //   1000, //gram, kemasan
+  //   150, //porsi, per 100kg pakan
+  // ),
+  'tepung_kangkung' => array(
+    3000, //harga, per kemasan
+    1000, //gram, kemasan
+    300, //porsi, per 100kg pakan
+  ),
+
+
+  // // https://shopee.co.id/Bawang-Bombay-bubuk-1kg-onion-powder-i.1252790348.29614349331?extraParams=%7B%22display_model_id%22%3A251797192088%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-824i4-mpephd02dlhr79
+  // 'bawang_bombay' => array(
+  //   70000, //harga, per kemasan
+  //   1000, //gram, kemasan
+  //   100, //porsi, per 100kg pakan
+  // ),
+
+  // // https://shopee.co.id/Tepung-Brokoli-(1Kg)-brokoli-tepung-sayur-free-gluten-mpasi-mpasi-organik-brokoli-i.256470090.8387661725?extraParams=%7B%22display_model_id%22%3A152148505876%2C%22model_selection_logic%22%3A3%7D&image_ids=7ac3ba7835facfa272e3b44ee6c155f8
+  // 'brokoli' => array(
+  //   300000, //harga, per kemasan, mahal
+  //   1000, //gram, kemasan
+  //   100, //porsi, per 100kg pakan
+  // ),
+
+
+  // https://shopee.co.id/Ketumbar-Bubuk-Original-500gr-Aroma-Harum-i.207732101.22276096133?extraParams=%7B%22display_model_id%22%3A194489000831%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-8257z-mrkhxt3ze3gn07
+  'ketumbar' => array(
+    25000, //harga, per kemasan
+    500, //gram, kemasan
+    75, //porsi, per 100kg pakan
+  ),
+  // 'oregano' => array(
+  //   0, //harga, per kemasan, mahal
+  //   1000, //gram, kemasan
+  //   100, //porsi, per 100kg pakan
+  // ),
+
+  // https://shopee.co.id/Bubuk-Daun-Jinten-1-Kg-Powder-Food-Grade-Pure-Organik-Asli-Bumi-Indonesia-i.1633745824.49004629950?extraParams=%7B%22display_model_id%22%3A370429967366%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-8262m-mjg1f0zfyb5v03
+  'jinten' => array(
+    25000, //harga, per kemasan
+    1000, //gram, kemasan
+    75, //porsi, per 100kg pakan
+  ),
+
+  // https://shopee.co.id/TEPUNG-KACANG-HIJAU-MURNI-1KG-i.312187112.16796584388?extraParams=%7B%22display_model_id%22%3A222208849638%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-7r98q-lnh9soifg7b5c1
+  'kacang_ijo' => array(
+    15000, //harga, per kemasan
+    1000, //gram, kemasan
+    100, //porsi, per 100kg pakan
+  ),

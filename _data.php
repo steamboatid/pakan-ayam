@@ -93,6 +93,18 @@ $ori_master_matr_arr = array(
 		0,    // min percent (1-100)
 		3500, // kilo kalori per kg
 	),
+	'tonggok' => array( // onggok kering
+		4800,  // harga, 5000
+		2,     // protein
+		72,    // karbo, 63-81
+		1,     // lemak
+		23,    // serat, 10-35
+		0,     // lain-lain
+		0,     // amust
+		0,     // max percent (1-100)
+		0,     // min percent (1-100)
+		3140,  // kilo kalori per kg, 2780-3140
+	),
 	'tkedelai' => array(
 		7000, // harga
 		36,   // protein
@@ -195,7 +207,7 @@ $ori_master_matr_arr = array(
 		2,     // serat
 		0,     // lain-lain
 		0,     // amust
-		20,    // max percent (1-100)
+		10,    // max percent (1-100)
 		0,     // min percent (1-100)
 		3400,  // kilo kalori per kg
 	),
@@ -263,19 +275,6 @@ $ori_master_matr_arr = array(
 		0,     // max percent (1-100)
 		0,     // min percent (1-100)
 		3200,  // kilo kalori per kg
-	),
-
-	'tonggok' => array( // onggok kering
-		6700,  // harga
-		2,     // protein
-		65,    // karbo
-		1,     // lemak
-		15,    // serat
-		0,     // lain-lain
-		0,     // amust
-		0,     // max percent (1-100)
-		0,     // min percent (1-100)
-		2600,  // kilo kalori per kg
 	),
 
 
@@ -442,7 +441,7 @@ $ori_master_matr_arr = array(
 		2,     // serat
 		0,     // lain-lain
 		0,     // amust
-		50,    // max percent (1-100)
+		10,    // max percent (1-100)
 		0,     // min percent (1-100)
 		3400,  // kilo kalori per kg
 	),
@@ -454,11 +453,40 @@ $ori_master_matr_arr = array(
 		2,     // serat
 		0,     // lain-lain
 		0,     // amust
-		50,    // max percent (1-100)
+		10,    // max percent (1-100)
 		0,     // min percent (1-100)
 		3400,  // kilo kalori per kg
 	),
 
+
+	// https://www.facebook.com/groups/nutrisiternakmedion/posts/1458278676415200/
+	// https://www.facebook.com/groups/nutrisiternakmedion/posts/1455135810062820/
+	'tkanola' => array(
+		8700,   // harga 8000=raw, 700=jasa nepung
+		37,     // protein
+		34,     // karbo
+		2.5,    // lemak
+		10,     // serat
+		0,      // lain-lain
+		0,      // amust
+		0,      // max percent (1-100)
+		0,      // min percent (1-100)
+		1856,   // kilo kalori per kg (ME)
+	),
+
+	// bkk, sbm, bungkil kedelai.
+	'sbmbkk' => array(
+		10000, // harga perkiraan
+		46,    // protein
+		30,    // karbo
+		2,     // lemak
+		7,     // serat
+		0,     // lain-lain
+		0,     // amust
+		0,     // max percent (1-100)
+		0,     // min percent (1-100)
+		2350,  // kilo kalori per kg
+	),
 );
 
 
