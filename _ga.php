@@ -1857,18 +1857,19 @@ function ga_print_agent(array $aagent, string $pre = '')
 }
 
 
-function ga_print_pop(array $apop, int $num = 3)
+function ga_print_pop(array $apop, int $anum = 3)
 {
   global $min_price_agent, $cheap_agents;
 
   ga_sort_population_price_per_kg($cheap_agents);
+
   $num = count($cheap_agents);
   for ($i = $num - 1; $i >= 0; $i--) {
     ga_print_agent($cheap_agents[$i], 'C' . strval($i + 1) . ".");
   }
 
 
-  for ($i = $num - 1; $i >= 0; $i--) {
+  for ($i = $anum - 1; $i >= 0; $i--) {
     ga_print_agent($apop[$i], strval($i + 1) . ".");
   }
 

@@ -301,8 +301,8 @@ function sup_ga_fixing_agent_mats(array &$ag, array $aref)
 
     // rounding porsi
     $ag['mats'][$amat_name]['porsi'] = round($adata['porsi']);
-    if ($ag['mats'][$amat_name]['porsi'] < TOO_SMALL_GRAM_SUPL)
-      $ag['mats'][$amat_name]['porsi'] = 0;
+    // if ($ag['mats'][$amat_name]['porsi'] < TOO_SMALL_GRAM_SUPL)
+    //   $ag['mats'][$amat_name]['porsi'] = 0;
 
     // check within ranges, then revert $aref
     if (
@@ -552,7 +552,7 @@ function sup_ga_mutate_max_herbal(array $aref): array|bool
   // if ($porsi_tml >= $porsi_hgp) return false;
 
   $max_hgp = $master_supl_arr['herbal_growth_promoter']['max_porsi'];
-  $max_tml = $master_supl_arr['herbal_growth_promoter']['max_porsi'];
+  $max_tml = $master_supl_arr['temulawak']['max_porsi'];
   $max_porsi = max($max_hgp, $max_tml);
 
   $agf = $aref;
@@ -665,9 +665,9 @@ function sup_ga_mutation(array $apop, string $mut_kind): array
   // maximize filler, $master_filler_arr
   $fil_pop = array();
   $her_pop = array();
-  $mut_pop = array_merge($the_pop, array($aga));
+  // $mut_pop = array_merge($the_pop, array($aga));
 
-  foreach ($mut_pop as $amut_agent) {
+  foreach ($apop as $amut_agent) {
     $agf = sup_ga_mutate_max_filler($amut_agent);
     if (is_array($agf)) $fil_pop[] = $agf;
 
