@@ -414,7 +414,8 @@ function ga_compute_agent_fitness(array &$aagent)
   // }
 
 
-  $fitness = $price_pow * $parts_config / $karbo_protein * $lemak_serat / $mkalkg_pow * $fit_mul;
+  // $fitness = $price_pow * $parts_config / $karbo_protein * $lemak_serat / $mkalkg_pow * $fit_mul;
+  $fitness = $price_pow / $mkalkg_pow * $fit_mul;
   $aagent['fitness'] = round($fitness, 3);
 
   // dbg fit_mul
