@@ -70,7 +70,7 @@ unset($master_matr_arr['sbmsapuan']);  // kerikil kecil
 unset($master_matr_arr['trajukerang']); // masuk suplemen
 unset($master_matr_arr['tkangkung']); // masuk suplemen
 
-unset($master_matr_arr['gamblong']); // mamel
+// unset($master_matr_arr['gamblong']); // mamel
 // unset($master_matr_arr['tkanola']); // no supplier
 
 
@@ -95,8 +95,8 @@ mod_material_max_min_perc('tonggok', 99);
 mod_material_max_min_perc('tkedelai', 15); // mahal
 mod_material_max_min_perc('tampkedelai', 15); // batasi ketat karena kadar garam tinggi, 15% max
 mod_material_max_min_perc('tbkopra', 25);
-mod_material_max_min_perc('jagung', 25);
-mod_material_max_min_perc('tcgf', 99);
+mod_material_max_min_perc('jagung', 25, 1);
+mod_material_max_min_perc('tcgf', 99, 1);
 
 mod_material_max_min_perc('tikan27', 15);
 mod_material_max_min_perc('tikan50', 15);
@@ -142,8 +142,8 @@ if ($target_age == 'starter') {
 //--
 elseif ($target_age == 'finisher') {
   // usia 4-16/24 minggu
-  $protein_min = 17; // min=15
-  $protein_max = 22; // max=17
+  $protein_min = 15; // min=15
+  $protein_max = 20; // max=17
   $karbo_min = 55; // 60-65
   $karbo_max = 70;
   // $lemak_max = 7;
