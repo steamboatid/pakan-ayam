@@ -901,7 +901,7 @@ function sup_ga_main_loop(
 
     if ($doverbose)
       echo "\n LOOP=$gen_loop of $max_gen \tbest=$best_price,$best_fitness \tworst=$worst_price,$worst_fitness";
-    // print_r(array_keys($main_pop));
+    // print_rr(array_keys($main_pop));
 
     //----- LOOP control
     $del_price = abs($best_price - $worst_price);

@@ -96,14 +96,14 @@ $ori_master_matr_arr = array(
 	'tonggok' => array( // onggok kering
 		4800,  // harga, 5000
 		2,     // protein
-		72,    // karbo, 63-81
+		78,    // karbo, 63-81
 		1,     // lemak
-		23,    // serat, 10-35
+		15,    // serat, 10-35
 		0,     // lain-lain
 		0,     // amust
 		0,     // max percent (1-100)
 		0,     // min percent (1-100)
-		3140,  // kilo kalori per kg, 2780-3140
+		3250,  // kilo kalori per kg, 2780-3140
 	),
 	'tkedelai' => array(
 		7000, // harga

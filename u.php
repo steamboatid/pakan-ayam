@@ -86,4 +86,4 @@ $main_pop = sup_ga_init_pop($pop_num);
 sup_ga_main_loop($max_gen, $max_gen_delta, $main_pop, true, true);
 
 
-print_r($main_pop[0]);
+print_rr($main_pop[0]);

@@ -48,6 +48,7 @@ include __DIR__ . "/_ga.php";
 // print_rdie($master_matr_arr);
 
 // print_rdie($argv);
+$target_age = 'finisher';
 if (isset($argv[1])) $target_age = strtolower($argv[1]);
 
 $protein_min = 0;
@@ -56,8 +57,8 @@ $karbo_min = 0;
 $karbo_max = 0;
 $lemak_max = 9; // 7-8
 $serat_max = 7; // 5-6
-$kkalkg_min = 3000;
-$kkalkg_max = 3300;
+$kkalkg_min = 2600; // babi=3000, ayam=2600
+$kkalkg_max = 3000; // babi=3300, ayam=3000
 
 
 // not used materials
@@ -94,7 +95,8 @@ mod_material_max_min_perc('tonggok', 99);
 mod_material_max_min_perc('tkedelai', 15); // mahal
 mod_material_max_min_perc('tampkedelai', 15); // batasi ketat karena kadar garam tinggi, 15% max
 mod_material_max_min_perc('tbkopra', 25);
-mod_material_max_min_perc('jagung', 25, 5);
+mod_material_max_min_perc('jagung', 25);
+mod_material_max_min_perc('tcgf', 99);
 
 mod_material_max_min_perc('tikan27', 15);
 mod_material_max_min_perc('tikan50', 15);
@@ -140,8 +142,8 @@ if ($target_age == 'starter') {
 //--
 elseif ($target_age == 'finisher') {
   // usia 4-16/24 minggu
-  $protein_min = 15; // min=15
-  $protein_max = 20; // max=17
+  $protein_min = 17; // min=15
+  $protein_max = 22; // max=17
   $karbo_min = 55; // 60-65
   $karbo_max = 70;
   // $lemak_max = 7;
@@ -154,6 +156,29 @@ elseif ($target_age == 'finisher') {
   unset($master_matr_arr['cp112']);
   //
 
+}
+//--
+elseif ($target_age == 'telur' || $target_age == 'layer') {
+  $protein_min = 18; // min=15
+  $protein_max = 21; // max=17
+  $karbo_min = 50; // 60-65
+  $karbo_max = 55;
+  // $lemak_max = 7;
+  // $serat_max = 6;
+  // $price_max = 6500;
+
+  // not used materials
+  unset($master_matr_arr['crum591']);
+  unset($master_matr_arr['crum592']); // using cp112
+  unset($master_matr_arr['cp112']);
+  //
+
+  mod_material_amust_max_min_perc('jagung', 99, 10);
+  mod_material_max_min_perc('tcgf', 99, 10);
+
+  mod_material_max_min_perc('tikan27', 10);
+  mod_material_max_min_perc('tikan50', 10);
+  mod_material_max_min_perc('tikan60', 10);
 }
 if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1) print_rdie("FATAL ERROR: \$target_age $target_age");
 
@@ -199,8 +224,8 @@ if (count($tmp_pop) >= 5) {
 
 
 echo "\n";
-// print_r($main_pop[1]);
-print_r($main_pop[0]);
+// print_rr($main_pop[1]);
+print_rr($main_pop[0]);
 
 echo "\n\n--- TARGET: $target_fam $target_age ";
 ga_print_pop($main_pop, 5);
