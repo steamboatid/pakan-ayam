@@ -387,7 +387,7 @@ function ga_compute_agent_fitness(array &$aagent)
     $ratio_devs[] = $dev;
   }
   $ratio_rms = calculate_rms($ratio_devs);
-  if ($ratio_rms < 0.2) $fit_mul *= 0.001;
+  if ($ratio_rms < 0.2) $fit_mul *= 0.9;
   // print_rdie(array($ratio_devs, $ratio_rms));
 
 
@@ -446,6 +446,8 @@ function ga_compute_agent_fitness(array &$aagent)
   //   $fit_mul *= 0.1;
   // }
 
+  $fit_mul = round($fit_mul, 3);
+
 
   // $fitness = $price_pow * $parts_config / $karbo_protein * $lemak_serat / $mkalkg_pow * $fit_mul;
   // $fitness = $price_pow * $parts_config / $mkalkg_pow * $fit_mul;
@@ -459,6 +461,7 @@ function ga_compute_agent_fitness(array &$aagent)
   $aagent['fit_mul'] = $fit_mul;
   $aagent['hash'] = md5(serialize($aagent));
 
+  if (is_zero($fit_mul)) print_rdie($aagent);
   // print_rdie($aagent);
 }
 
@@ -1759,6 +1762,10 @@ function ga_is_good_agent_to_agent(array $aga, array $agb): bool
     if ($ba && $bb) {
       $del_fitness = (float) abs($aga['fitness'] - $agb['fitness']);
       $max_fitness = (float) max($aga['fitness'], $agb['fitness']);
+      if (is_zero($max_fitness)) {
+        if (is_zero($aga['fitness'])) print_rdie($aga);
+        if (is_zero($agb['fitness'])) print_rdie($agb);
+      }
       $pro_fitness = round($del_fitness / $max_fitness * 100);
       $is_good = $pro_fitness > 5; // more than 5% difference in fitness
     }
