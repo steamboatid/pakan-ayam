@@ -31,3 +31,9 @@ akui kalau tidak tahu, jangan nebak.
 
 hemat token.
 jawab sesingkat mungkin.
+
+
+tulis dulu semu kandidat jawabanmu di file draft di folder tmp.
+baca file tersebut dan pastikan kamu tidak idiot.
+perbaiki jawabanmu, minimal 3 kali, sampai tidak ada lagi cacat logika dan kondisi idiot.
+
