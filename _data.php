@@ -191,7 +191,7 @@ $ori_master_matr_arr = array(
 		9.5,  // serat
 		0,    // lain-lain
 		0,    // amust
-		0,    // max percent (1-100)
+		25,   // max percent (1-100)
 		0,    // min percent (1-100)
 		2100, // kilo kalori per kg
 	),
@@ -369,7 +369,7 @@ $ori_master_matr_arr = array(
 		9,    // serat
 		0,    // lain-lain
 		0,    // amust
-		0,    // max percent (1-100)
+		20,   // max percent (1-100)
 		0,    // min percent (1-100)
 		3050, // kilo kalori per kg
 	),

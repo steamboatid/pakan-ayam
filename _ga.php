@@ -924,16 +924,31 @@ function ga_fix_agent_mat_part(array &$aagent)
   $mat_names = array_keys($master_matr_arr);
   $do_mods = 0;
   foreach ($mat_names as $amat_name) {
-    if (
-      stristr($amat_name, 'pur') ||
+
+    // unzero amust part
+    $is_amust_by_name = stristr($amat_name, 'pur') ||
       stristr($amat_name, 'kons') ||
       stristr($amat_name, 'cp') ||
-      stristr($amat_name, 'crum')
+      stristr($amat_name, 'crum');
+
+    if (!isset($master_matr_arr[$amat_name])) print_rdie("FATAL ERROR: $amat_name used by agent");
+    $is_amust_by_master = (bool) $master_matr_arr[$amat_name]['amust'];;
+
+    if (
+      $aagent['mats'][$amat_name]['part'] < 1 &&
+      ($is_amust_by_name || $is_amust_by_master)
     ) {
-      // if ($amat_name == 'kons152') print_rdie($aagent);
-      continue;
+      $do_mods++;
+
+      $aagent['mats'][$amat_name]['part'] = 1;
+      $aagent['mats'][$amat_name]['part_percent'] = 0.0;
+      $aagent['mats'][$amat_name]['part_kg'] = 0.0;
+      $aagent['mats'][$amat_name]['part_price'] = 0.0;
+      continue; // skip other checks for amust
     }
 
+
+    // zeroing if too small
     $aperc = 0;
     if (isset($aagent['mats'][$amat_name]['part_percent']))
       $aperc = (float) $aagent['mats'][$amat_name]['part_percent'];

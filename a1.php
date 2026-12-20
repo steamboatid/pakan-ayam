@@ -118,11 +118,12 @@ mod_material_max_min_perc('tkedelai', 15); // mahal
 mod_material_max_min_perc('tampkedelai', 15); // batasi ketat karena kadar garam tinggi, 15% max
 mod_material_max_min_perc('tbkopra', 25);
 mod_material_max_min_perc('jagung', 25, 1);
-mod_material_max_min_perc('tcgf', 99, 1);
 
 mod_material_max_min_perc('tikan27', 15);
 mod_material_max_min_perc('tikan50', 15);
 mod_material_max_min_perc('tikan60', 15);
+
+mod_material_max_min_perc('tbkopra', 15);
 
 
 
@@ -215,7 +216,7 @@ elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'k
   $protein_max = 50;
   $karbo_min = 2; // 60-65
   $karbo_max = 100;
-  $lemak_max = 10;
+  $lemak_max = 100;
   $serat_max = 8;
   // $price_max = 6500;
 
@@ -229,9 +230,16 @@ elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'k
   unset($master_matr_arr['kebi']);
   unset($master_matr_arr['bekatul']);
 
-  mod_material_max_min_perc('tikan27', 40);
-  mod_material_max_min_perc('tikan50', 40);
-  mod_material_max_min_perc('tikan60', 40);
+  // xx * 4, 4 means that konsentrat only 25% of total ransum
+  // so allowable percentage is 4 times bigger
+  mod_material_max_min_perc('tikan27', 12 * 4);
+  mod_material_max_min_perc('tikan50', 12 * 4);
+  mod_material_max_min_perc('tikan60', 12 * 4);
+
+  mod_material_max_min_perc('tampkedelai', 15 * 4);
+  mod_material_max_min_perc('tbkopra', 20 * 4);
+  mod_material_max_min_perc('tcgf', 25 * 4);
+  mod_material_max_min_perc('sbmbkk', 10 * 4);
 }
 
 if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1)
