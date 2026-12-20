@@ -184,7 +184,7 @@ $ori_master_matr_arr = array(
 	//   2100, // kilo kalori per kg
 	// ),
 	'tcgf' => array(
-		3500, // harga, 3850
+		3900, // harga, 3850
 		18,   // protein
 		54,   // karbo
 		3,    // lemak
