@@ -71,6 +71,10 @@ function ga_compute_agent_fitness(array &$aagent)
   global $master_matr_arr, $def_mix_cap;
   global $lowest_price;
 
+  // for rasio & weights
+  global $ep_ref, $sp_ref, $lk_ref, $enp_ref, $se_ref, $saa_ref;
+  global $w_ep, $w_sp, $w_lk, $w_enp, $w_se, $w_saa;
+
   if (isset($aagent['fit_done']) && $aagent['fit_done']) return;
 
 
@@ -201,6 +205,7 @@ function ga_compute_agent_fitness(array &$aagent)
     $fit_mul *= get_fitmul_penalty_maxmin(2, $aagent['kkalkg'], $kkalkg_max);
     // $str_mul[] = 'kkalkg-max';
     // $str_err[] = 'kkalkg too high';
+    // print_rr(array($fit_mul, $aagent['kkalkg'], $kkalkg_max));
   }
 
   // if ($aagent['kkalkg'] < $kkalkg_min) {
@@ -357,6 +362,34 @@ function ga_compute_agent_fitness(array &$aagent)
   //*/
 
 
+  $ep_act = $aagent['kkalkg'] / $aagent['protein'];
+  $sp_act = $aagent['serat'] / $aagent['protein'];
+  $lk_act = $aagent['lemak'] / $aagent['karbo'];
+  $enp_act = ($aagent['kkalkg'] - ($aagent['protein'] * 40.0)) / $aagent['protein'];
+  $se_act = $aagent['serat'] / ($aagent['kkalkg'] / 1000.0);
+  $saa_act = 100.0 - ($aagent['protein'] + $aagent['karbo'] + $aagent['lemak'] + +$aagent['serat']);
+
+  $ratio_arr = array(
+    array($ep_act, $ep_ref),
+    array($sp_act, $sp_ref),
+    array($lk_act, $lk_ref),
+    array($enp_act, $enp_ref),
+    array($se_act, $se_ref),
+    array($saa_act, $saa_ref),
+  );
+  // print_rdie(array($saa_act, $saa_ref));
+
+  $ratio_devs = array();
+  foreach ($ratio_arr as $pair) {
+    $act = (float) $pair[0];
+    $ref = (float) $pair[1];
+    $dev = abs($act - $ref) / $ref;
+    $ratio_devs[] = $dev;
+  }
+  $ratio_rms = calculate_rms($ratio_devs);
+  if ($ratio_rms < 0.2) $fit_mul *= 0.001;
+  // print_rdie(array($ratio_devs, $ratio_rms));
+
 
 
   // combined tikan
@@ -415,6 +448,7 @@ function ga_compute_agent_fitness(array &$aagent)
 
 
   // $fitness = $price_pow * $parts_config / $karbo_protein * $lemak_serat / $mkalkg_pow * $fit_mul;
+  // $fitness = $price_pow * $parts_config / $mkalkg_pow * $fit_mul;
   $fitness = $price_pow / $mkalkg_pow * $fit_mul;
   $aagent['fitness'] = round($fitness, 3);
 

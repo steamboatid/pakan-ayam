@@ -19,6 +19,10 @@ global $def_mix_cap, $suplemen_price_per_kg_mix, $suplemen_price_per_mix;
 global $min_price_agent, $cheap_agents, $best_agents;
 global $lowest_price;
 
+// for rasio & weights
+global $ep_ref, $sp_ref, $lk_ref, $enp_ref, $se_ref;
+global $w_ep, $w_sp, $w_lk, $w_enp, $w_se;
+
 
 //
 $target_fam = 'AYAM';
@@ -41,6 +45,7 @@ $best_agents = array();
 include __DIR__ . "/_random.php";
 include __DIR__ . "/_consts.php";
 include __DIR__ . "/_libs.php";
+// include __DIR__ . "/_libs-rasio.php";
 include __DIR__ . "/_data.php";
 include __DIR__ . "/_mirip.php";
 include __DIR__ . "/_suplemen.php";
@@ -60,6 +65,23 @@ $serat_max = 7; // 5-6
 $kkalkg_min = 2600; // babi=3000, ayam=2600
 $kkalkg_max = 3000; // babi=3300, ayam=3000
 
+// Reference centers (tune per species/phase).
+$ep_ref = 165; // kalori / protein
+$sp_ref = 0.35; // serat / protein
+$lk_ref = 0.09; // lemak / karbo
+$enp_ref = 160; // kalori per 1% protein
+$se_ref = 2; // serat / kalori
+$saa_ref = 22; // sisa air abu, persen, 14-26
+
+// Weights per character.
+$w_ep = 0.25;
+$w_sp = 0.20;
+$w_lk = 0.15;
+$w_enp = 0.25;
+$w_se = 0.15;
+$w_saa = 0.25;
+
+
 
 // not used materials
 unset($master_matr_arr['tbsawit']);  // sharp kernels
@@ -71,7 +93,7 @@ unset($master_matr_arr['trajukerang']); // masuk suplemen
 unset($master_matr_arr['tkangkung']); // masuk suplemen
 
 unset($master_matr_arr['gamblong']); // mamel
-// unset($master_matr_arr['tkanola']); // no supplier
+unset($master_matr_arr['tkanola']); // no supplier
 
 
 //----- FOR BABI, FOR CHEAP VARIAN, PLEASE COMMENT BELOW
@@ -166,6 +188,8 @@ elseif ($target_age == 'telur' || $target_age == 'layer') {
   // $lemak_max = 7;
   // $serat_max = 6;
   // $price_max = 6500;
+  // $kkalkg_min = 2400; // khusus layer
+  // $kkalkg_max = 2700; // khusus layer
 
   // not used materials
   unset($master_matr_arr['crum591']);
@@ -179,14 +203,19 @@ elseif ($target_age == 'telur' || $target_age == 'layer') {
   mod_material_max_min_perc('tikan27', 10);
   mod_material_max_min_perc('tikan50', 10);
   mod_material_max_min_perc('tikan60', 10);
+
+  // mod_material_max_min_perc('tkedelai', 10);
+  // mod_material_max_min_perc('mbmlokal', 10);
+  // mod_material_max_min_perc('sbmbkk', 10);
+  // mod_material_max_min_perc('dedak', 5);
 }
 //--
 elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'kon') {
-  $protein_min = 37;
+  $protein_min = 35;
   $protein_max = 50;
   $karbo_min = 2; // 60-65
-  $karbo_max = 30;
-  // $lemak_max = 9;
+  $karbo_max = 100;
+  $lemak_max = 10;
   $serat_max = 8;
   // $price_max = 6500;
 
@@ -196,9 +225,13 @@ elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'k
   unset($master_matr_arr['cp112']);
   //
 
-  mod_material_max_min_perc('tikan27', 30);
-  mod_material_max_min_perc('tikan50', 30);
-  mod_material_max_min_perc('tikan60', 30);
+  unset($master_matr_arr['dedak']);
+  unset($master_matr_arr['kebi']);
+  unset($master_matr_arr['bekatul']);
+
+  mod_material_max_min_perc('tikan27', 40);
+  mod_material_max_min_perc('tikan50', 40);
+  mod_material_max_min_perc('tikan60', 40);
 }
 
 if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1)
