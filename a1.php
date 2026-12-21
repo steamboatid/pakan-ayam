@@ -123,8 +123,6 @@ mod_material_max_min_perc('tikan27', 15);
 mod_material_max_min_perc('tikan50', 15);
 mod_material_max_min_perc('tikan60', 15);
 
-mod_material_max_min_perc('tbkopra', 15);
-
 
 
 if ($target_age == 'starter') {
@@ -224,6 +222,9 @@ elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'k
   unset($master_matr_arr['crum591']);
   unset($master_matr_arr['crum592']); // using cp112
   unset($master_matr_arr['cp112']);
+  unset($master_matr_arr['pur551']);
+  unset($master_matr_arr['kons152']);
+  unset($master_matr_arr['kons157']);
   //
 
   unset($master_matr_arr['dedak']);
@@ -232,14 +233,14 @@ elseif ($target_age == 'konsfin' || $target_age == 'konfin' || $target_age == 'k
 
   // xx * 4, 4 means that konsentrat only 25% of total ransum
   // so allowable percentage is 4 times bigger
-  mod_material_max_min_perc('tikan27', 12 * 4);
-  mod_material_max_min_perc('tikan50', 12 * 4);
-  mod_material_max_min_perc('tikan60', 12 * 4);
+  mod_material_max_min_perc__concentrate('tikan27', 10);
+  mod_material_max_min_perc__concentrate('tikan50', 10);
+  mod_material_max_min_perc__concentrate('tikan60', 10);
 
-  mod_material_max_min_perc('tampkedelai', 15 * 4);
-  mod_material_max_min_perc('tbkopra', 20 * 4);
-  mod_material_max_min_perc('tcgf', 25 * 4);
-  mod_material_max_min_perc('sbmbkk', 10 * 4);
+  mod_material_max_min_perc__concentrate('tampkedelai', 15);
+  mod_material_max_min_perc__concentrate('tbkopra', 20);
+  mod_material_max_min_perc__concentrate('tcgf', 25);
+  mod_material_max_min_perc__concentrate('sbmbkk', 10);
 }
 
 if ($protein_min < 1 || $protein_max < 1 || $karbo_min < 1 || $karbo_max < 1)

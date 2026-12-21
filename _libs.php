@@ -214,8 +214,12 @@ function mod_material_max_min_perc(string $mat_name, float $amax, float $amin = 
 
   if (!isset($master_matr_arr[$mat_name])) return;
 
-  $master_matr_arr[$mat_name]['maxperc'] = $amax;
-  $master_matr_arr[$mat_name]['minperc'] = $amin;
+  $bmin = min($amin, $amax);
+  $bmax = max($amin, $amax);
+  $bmin = min(max($bmin, 0), 100);
+  $bmax = min(max($bmax, 0), 100);
+  $master_matr_arr[$mat_name]['minperc'] = $bmin;
+  $master_matr_arr[$mat_name]['maxperc'] = $bmax;
 }
 
 function mod_material_amust_max_min_perc(string $mat_name, float $amax, float $amin = 0.0)
@@ -224,7 +228,34 @@ function mod_material_amust_max_min_perc(string $mat_name, float $amax, float $a
 
   if (!isset($master_matr_arr[$mat_name])) return;
 
+  // set amust
   $master_matr_arr[$mat_name]['amust'] = 1;
-  $master_matr_arr[$mat_name]['maxperc'] = $amax;
-  $master_matr_arr[$mat_name]['minperc'] = $amin;
+
+  $bmin = min($amin, $amax);
+  $bmax = max($amin, $amax);
+  $bmin = min(max($bmin, 0), 100);
+  $bmax = min(max($bmax, 0), 100);
+  $master_matr_arr[$mat_name]['minperc'] = $bmin;
+  $master_matr_arr[$mat_name]['maxperc'] = $bmax;
+}
+
+
+/**
+ * multiply by 4,
+ * assumed that concentrate only used at max 25%
+ */
+function mod_material_max_min_perc__concentrate(string $mat_name, float $amax, float $amin = 0.0)
+{
+  global $master_matr_arr;
+
+  if (!isset($master_matr_arr[$mat_name])) return;
+
+  $bmin = min($amin, $amax);
+  $bmax = max($amin, $amax);
+  $bmin = $bmin * 4;
+  $bmax = $bmax * 4;
+  $bmin = min(max($bmin, 0), 100);
+  $bmax = min(max($bmax, 0), 100);
+  $master_matr_arr[$mat_name]['minperc'] = $bmin;
+  $master_matr_arr[$mat_name]['maxperc'] = $bmax;
 }

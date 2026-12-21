@@ -487,6 +487,20 @@ $ori_master_matr_arr = array(
 		0,     // min percent (1-100)
 		2350,  // kilo kalori per kg
 	),
+
+
+	'ddgs' => array(
+		6300, // harga
+		28,   // protein
+		41.5, // karbo
+		10,   // lemak
+		9.5,  // serat
+		5,    // lain-lain
+		0,    // amust
+		30,   // max percent (1-100)
+		0,    // min percent (1-100)
+		2800, // kilo kalori per kg
+	),
 );
 
 
